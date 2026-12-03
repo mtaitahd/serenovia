@@ -1,6 +1,7 @@
 document.addEventListener('DOMContentLoaded', () => {
     const form = document.querySelector('.package-builder');
     if (!form) return;
+    form.inert = false;
 
     const panels = [...form.querySelectorAll('[data-builder-step]')];
     const steps = [...form.querySelectorAll('[data-step-jump]')];

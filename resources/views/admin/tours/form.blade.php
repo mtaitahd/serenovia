@@ -156,7 +156,7 @@
 <script src="{{ $publicBasePath }}/js/admin-package-builder.js?v=9" defer></script>
 <script src="{{ $publicBasePath }}/js/admin-package-content.js?v=1" defer></script>
 <script src="{{ $publicBasePath }}/js/admin-day-gallery.js?v=4" defer></script>
-<script src="{{ $publicBasePath }}/js/admin-package-recovery.js?v=4" defer></script>
+<script src="{{ $publicBasePath }}/js/admin-package-recovery.js?v=5" defer></script>
 <script src="{{ $publicBasePath }}/js/admin-package-notepad.js?v=1" defer></script>
 <script src="{{ $publicBasePath }}/asset/js/tinymce/tinymce.min.js?v=2"></script>
 <script>

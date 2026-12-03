@@ -5,7 +5,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     const status = form.querySelector('[data-recovery-status]');
     const key = `${form.dataset.recoveryUser}:${new URL(form.action).pathname}`;
     const version = form.dataset.recoveryVersion;
-    let db, ready = false, lastSignature = '', saving = Promise.resolve();
+    let db, ready = false, lastSignature = '', saving = Promise.resolve(), userEditedBeforeRecovery = false;
+    const noteUserEdit = () => { userEditedBeforeRecovery = true; };
+    form.addEventListener('input', noteUserEdit, true);
+    form.addEventListener('change', noteUserEdit, true);
     const open = () => new Promise((resolve, reject) => {
         const request = indexedDB.open('serenovia-package-recovery', 1);
         request.onupgradeneeded = () => request.result.createObjectStore('forms');
@@ -58,7 +61,6 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
     }
     window.savePackageRecovery = () => ready ? save() : Promise.reject(new Error('Form recovery is not available yet'));
-    form.inert = true;
     try {
         const saved = await Promise.race([
             (async () => { db = await open(); return read(); })(),
@@ -66,7 +68,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         ]);
         let savedAt = 0;
         try { savedAt = Number(localStorage.getItem('package-saved:' + key)) || 0; } catch {}
-        if (saved && saved.version === version && saved.time > savedAt && !form.querySelector('.field-error')) {
+        if (saved && saved.version === version && saved.time > savedAt && !form.querySelector('.field-error') && !userEditedBeforeRecovery) {
             form.dispatchEvent(new CustomEvent('restore-package-days', {detail: saved.days}));
             const faqList = form.querySelector('[data-package-faq-list]');
             if (faqList) { faqList.replaceChildren(); for (let i=0;i<saved.faqCount;i++) form.querySelector('[data-add-package-faq]')?.click(); }
@@ -98,7 +100,8 @@ document.addEventListener('DOMContentLoaded', async () => {
             const cover = coverFile ? URL.createObjectURL(coverFile) : saved.cover;
             form.dispatchEvent(new CustomEvent('restore-package-cover', {detail:cover}));
             status.textContent = 'Your unfinished changes have been restored. Review them, then Save package.';
-        } else status.textContent = 'Form recovery ready. Unfinished changes are backed up in this browser.';
+        } else if (userEditedBeforeRecovery) status.textContent = 'Recovery finished. Your current edits were kept. Save package when ready.';
+        else status.textContent = 'Form recovery ready. Unfinished changes are backed up in this browser.';
         lastSignature = signature(snapshot());
         ready = true;
     } catch {

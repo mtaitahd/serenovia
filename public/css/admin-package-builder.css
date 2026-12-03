@@ -26,3 +26,10 @@
 .day-gallery-dialog [data-day-gallery-status],.day-gallery-dialog [data-day-gallery-empty] { padding-inline:20px; font-size:12px; }
 .day-upload-previews .day-gallery-preview { width:100px; aspect-ratio:4/3; }
 .day-upload-previews .day-gallery-preview img { width:100%; height:100%; object-fit:cover; }
+
+/* Keep package step navigation above editors and panel content. */
+.package-builder .builder-progress{position:relative;z-index:20;background:#fff}
+.package-builder .builder-steps{position:relative;z-index:21;isolation:isolate}
+.package-builder .builder-steps button{position:relative;z-index:1;pointer-events:auto}
+.package-builder .builder-panel{position:relative;z-index:1}
+.package-builder .tox-tinymce{position:relative;z-index:0;max-width:100%}
