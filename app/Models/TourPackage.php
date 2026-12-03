@@ -63,8 +63,12 @@ class TourPackage extends Model
         $custom = trim((string) ($this->package_details['seo_title'] ?? ''));
         $title = $custom !== '' ? $custom : trim($this->title);
 
+        // Keep the operator name in the generated title suffix, not duplicated in the package name.
+        $title = preg_replace('/\bSerenovia\s+Africa(?:n)?\s+Safaris?\b/i', '', $title);
+        $title = trim(preg_replace('/\s*[|\x{2013}\x{2014}-]\s*$/u', '', trim($title)));
+
         if ($custom === '') {
-            if ($this->duration_days && ! preg_match('/\b\d+\s*[- ]?\s*days?\b/i', $title)) {
+            if ($this->duration_days && ! preg_match('/\b\d+(?:\s*[-\x{2013}]\s*\d+)?\s*[- ]?\s*days?\b/iu', $title)) {
                 $title = $this->duration_days.'-Day '.$title;
             }
 
@@ -73,15 +77,17 @@ class TourPackage extends Model
                 $title .= ' – '.$destination;
             }
 
-            $typeLabel = match (mb_strtolower(trim($this->tour_type))) {
-                'safari' => 'Safari',
-                'mountain' => 'Mountain Trek',
-                'island' => 'Island Holiday',
-                'cultural' => 'Cultural Tour',
-                'day trip' => 'Day Trip',
-                default => trim(ucwords(str_replace(['_', '-'], ' ', $this->tour_type))),
+            [$typeLabel, $typePattern] = match (mb_strtolower(trim($this->tour_type))) {
+                'safari' => ['Safari', '/\b(safari|game[\s-]?drive)\b/i'],
+                'mountain' => ['Kilimanjaro Climbing', '/\b(climb(?:ing)?|trek(?:king)?|hike)\b/i'],
+                'island' => ['Island Holiday', '/\b(island|beach|zanzibar|holiday)\b/i'],
+                'cultural' => ['Cultural Tour', '/\b(cultural|culture|village|heritage)\b/i'],
+                'day trip' => ['Day Trip', '/\bday\s*(trip|tour)\b/i'],
+                default => [trim(ucwords(str_replace(['_', '-'], ' ', $this->tour_type))), null],
             };
-            if ($typeLabel !== '' && ! str_contains(mb_strtolower($title), mb_strtolower($typeLabel))) {
+            if ($typeLabel !== '' && ($typePattern === null
+                ? ! str_contains(mb_strtolower($title), mb_strtolower($typeLabel))
+                : ! preg_match($typePattern, $title))) {
                 $title .= ' '.$typeLabel;
             }
 

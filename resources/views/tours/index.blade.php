@@ -1,5 +1,5 @@
 @extends('layouts.site')
-@section('title', 'Tanzania Safari Packages & Tours | '.($siteSettings['brand_name'] ?? 'Serenovia Africa Safaris'))
+@section('title', 'Tanzania Tour Packages & Adventures | '.($siteSettings['brand_name'] ?? 'Serenovia Africa Safaris'))
 @push('styles')
     <link rel="stylesheet" href="{{ asset('css/tour-catalogue.css') }}?v=6">
 @endpush
@@ -7,15 +7,17 @@
     <script src="{{ asset('js/tour-price-range.js') }}?v=2" defer></script>
 @endpush
 @section('content')
-    @php($safarisTitle = trim($siteSettings['safaris_listing_title'] ?? ''))
-    @if(!str_contains(mb_strtolower($safarisTitle), 'tanzania') || !str_contains(mb_strtolower($safarisTitle), 'safari'))
-        @php($safarisTitle = 'Tanzania Safari Packages & Tours')
+    @php($listingTitle = trim($siteSettings['safaris_listing_title'] ?? ''))
+    @php($listingTitleLower = mb_strtolower($listingTitle))
+    @if(!str_contains($listingTitleLower, 'tanzania') || (!str_contains($listingTitleLower, 'tour') && !str_contains($listingTitleLower, 'package') && !str_contains($listingTitleLower, 'adventure')) || str_contains($listingTitleLower, 'safari packages'))
+        @php($listingTitle = 'Tanzania Tour Packages & Adventures')
     @endif
-    @php($safarisIntro = trim($siteSettings['safaris_listing_intro'] ?? ''))
-    @if(!str_contains(mb_strtolower($safarisIntro), 'tanzania') || !str_contains(mb_strtolower($safarisIntro), 'safari'))
-        @php($safarisIntro = 'Explore Tanzania safari itineraries by destination and trip length. Compare what each journey includes, then ask our local team for a quote.')
+    @php($listingIntro = trim($siteSettings['safaris_listing_intro'] ?? ''))
+    @php($listingIntroLower = mb_strtolower($listingIntro))
+    @if(!str_contains($listingIntroLower, 'tanzania') || (!str_contains($listingIntroLower, 'tour') && !str_contains($listingIntroLower, 'package') && !str_contains($listingIntroLower, 'travel')) || str_contains($listingIntroLower, 'safari itineraries'))
+        @php($listingIntro = 'Explore published Tanzania itineraries by destination and trip duration. Compare package details, then request a quote for your travel dates.')
     @endif
-    <section class="listing-hero page-photo-hero">@include('public.hero-image', ['heroKey' => 'safaris'])<span class="eyebrow">{{ $siteSettings['safaris_listing_eyebrow'] ?? 'TANZANIA SAFARI JOURNEYS' }}</span><h1>{{ $safarisTitle }}</h1><p>{{ $safarisIntro }}</p></section>
+    <section class="listing-hero page-photo-hero">@include('public.hero-image', ['heroKey' => 'safaris'])<span class="eyebrow">{{ $siteSettings['safaris_listing_eyebrow'] ?? 'TANZANIA TOURS & ADVENTURES' }}</span><h1>{{ $listingTitle }}</h1><p>{{ $listingIntro }}</p></section>
     <section class="listing-wrap section-wrap tour-catalogue">
         <aside class="catalogue-sidebar" aria-labelledby="catalogue-filter-title">
         <form class="tour-filters catalogue-filters" method="GET" action="{{ route('tours.index') }}">

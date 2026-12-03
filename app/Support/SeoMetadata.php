@@ -31,7 +31,7 @@ final class SeoMetadata
             $canonical .= '?page='.$request->integer('page');
         }
         $description = match ($request->route()?->getName()) {
-            'tours.index' => 'Explore Tanzania safari packages by destination and trip length. Compare itineraries, see what each journey includes, and request a quote from Serenovia Africa Safaris.',
+            'tours.index' => 'Explore Tanzania tour packages by destination and trip duration. Compare published itineraries and package details, then request a quote for your travel dates.',
             'destinations.index' => 'Explore Tanzania destinations, from Serengeti and Ngorongoro to Kilimanjaro and Zanzibar, and find journeys to suit your plans.',
             'journal.index' => 'Read travel stories and practical inspiration for planning your Tanzania safari, mountain trek or island journey.',
             'contact' => 'Contact '.($settings['brand_name'] ?? 'Serenovia Africa Safaris').' to discuss your Tanzania itinerary, travel dates and group size.',
