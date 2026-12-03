@@ -158,50 +158,78 @@
 <script src="{{ $publicBasePath }}/js/admin-day-gallery.js?v=4" defer></script>
 <script src="{{ $publicBasePath }}/js/admin-package-recovery.js?v=5" defer></script>
 <script src="{{ $publicBasePath }}/js/admin-package-notepad.js?v=1" defer></script>
-<script src="{{ asset('asset/js/tinymce/tinymce.min.js') }}?v=3"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function () {
     const form = document.querySelector('.package-builder');
     if (!form) return;
     const textarea = document.getElementById('description');
     if (!textarea || window.tinymce?.get('description')) return;
-    const sharedConfig = Object.assign({
-        base_url: @json(asset('asset/js/tinymce'))
-    }, @include('admin.partials.tinymce-notepad'));
     const editorStatus = document.getElementById('overview-editor-status');
-
-    if (!window.tinymce) {
-        if (editorStatus) {
-            editorStatus.textContent = 'The rich-text editor could not load. You can still type in this field.';
-            editorStatus.hidden = false;
-        }
-        return;
-    }
-
     if (editorStatus) {
         editorStatus.textContent = 'Loading the rich-text editor…';
         editorStatus.hidden = false;
     }
-    const overviewConfig = Object.assign({
-        selector: '#description',
-        setup: function (editor) {
-            editor.on('input change undo redo', function () {
-                editor.save();
-                textarea.dispatchEvent(new Event('input', { bubbles: true }));
-                textarea.dispatchEvent(new Event('change', { bubbles: true }));
-            });
-            editor.on('init', function () {
-                if (editorStatus) editorStatus.hidden = true;
-            });
-        }
-    }, sharedConfig);
 
-    tinymce.init(overviewConfig).catch(function () {
-        if (editorStatus) {
-            editorStatus.textContent = 'The rich-text editor could not start. You can still type in this field.';
-            editorStatus.hidden = false;
+    function startOverviewEditor(baseUrl) {
+        const sharedConfig = Object.assign({ base_url: baseUrl }, @include('admin.partials.tinymce-notepad'));
+        const overviewConfig = Object.assign({
+            selector: '#description',
+            setup: function (editor) {
+                editor.on('input change undo redo', function () {
+                    editor.save();
+                    textarea.dispatchEvent(new Event('input', { bubbles: true }));
+                    textarea.dispatchEvent(new Event('change', { bubbles: true }));
+                });
+                editor.on('init', function () {
+                    if (editorStatus) editorStatus.hidden = true;
+                    if (!textarea.closest('[data-builder-step]')?.hidden) editor.fire('ResizeEditor');
+                });
+            }
+        }, sharedConfig);
+
+        tinymce.init(overviewConfig).catch(function () {
+            if (editorStatus) {
+                editorStatus.textContent = 'The rich-text editor could not start. You can still type in this field.';
+                editorStatus.hidden = false;
+            }
+        });
+    }
+
+    function loadTinyMceFrom(candidates, index) {
+        if (window.tinymce) {
+            startOverviewEditor(new URL(candidates[Math.max(0, index - 1)], window.location.href).href.replace(/\/tinymce\.min\.js(?:\?.*)?$/, ''));
+            return;
         }
-    });
+        if (index >= candidates.length) {
+            if (editorStatus) {
+                editorStatus.textContent = 'The rich-text editor files could not be found. You can still type in this field.';
+                editorStatus.hidden = false;
+            }
+            return;
+        }
+
+        const script = document.createElement('script');
+        const url = new URL(candidates[index], window.location.href);
+        url.searchParams.set('v', '4');
+        script.src = url.href;
+        script.onload = function () { startOverviewEditor(url.href.replace(/\/tinymce\.min\.js(?:\?.*)?$/, '')); };
+        script.onerror = function () { script.remove(); loadTinyMceFrom(candidates, index + 1); };
+        document.head.appendChild(script);
+    }
+
+    const assetUrl = @json(asset('asset/js/tinymce/tinymce.min.js'));
+    const basePath = @json(rtrim($publicBasePath, '/'));
+    loadTinyMceFrom([
+        assetUrl,
+        basePath + '/asset/js/tinymce/tinymce.min.js',
+        basePath + '/public/asset/js/tinymce/tinymce.min.js',
+        '/asset/js/tinymce/tinymce.min.js',
+        '/public/asset/js/tinymce/tinymce.min.js',
+        '/serenova/asset/js/tinymce/tinymce.min.js',
+        '/serenova/public/asset/js/tinymce/tinymce.min.js',
+        '/serenovia/asset/js/tinymce/tinymce.min.js',
+        '/serenovia/public/asset/js/tinymce/tinymce.min.js'
+    ].filter((url, index, all) => url && all.indexOf(url) === index), 0);
 
     form.addEventListener('package-builder-step', function (event) {
         if (Number(event.detail?.step) === 3) {
