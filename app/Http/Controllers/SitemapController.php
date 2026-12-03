@@ -14,7 +14,9 @@ class SitemapController extends Controller
             '', 'safaris', 'destinations', 'journal', 'accommodations', 'gallery', 'about-us', 'responsible-travel', 'travel-guide', 'contact',
         ]);
         foreach ([TourPackage::class => 'safaris', Destination::class => 'destinations', Article::class => 'journal'] as $model => $prefix) {
-            foreach ($model::publiclyVisible()->select(['slug', 'updated_at'])->cursor() as $record) {
+            $columns = $model === TourPackage::class ? ['slug', 'updated_at', 'package_details'] : ['slug', 'updated_at'];
+            foreach ($model::publiclyVisible()->select($columns)->cursor() as $record) {
+                if ($model === TourPackage::class && ! empty($record->package_details['noindex'])) continue;
                 $entry = ['loc' => SeoMetadata::url($prefix.'/'.rawurlencode($record->slug))];
                 if ($record->updated_at) $entry['lastmod'] = $record->updated_at->toAtomString();
                 $entries[] = $entry;

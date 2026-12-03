@@ -104,16 +104,27 @@ class TourController extends Controller
 
     private function relatedTours(TourPackage $tour)
     {
-        return TourPackage::with('destination')
-            ->publiclyVisible()->where('id', '!=', $tour->id)
-            ->when((int) $tour->duration_days === 1,
-                fn ($query) => $query->where('duration_days', 1),
-                fn ($query) => $query->where('duration_days', '>', 1))
-            ->orderByRaw('CASE WHEN duration_days = ? THEN 0 ELSE 1 END', [(int) $tour->duration_days])
-            ->when($tour->price_from !== null, fn ($query) => $query
-                ->orderByRaw('CASE WHEN currency = ? AND price_from IS NOT NULL THEN 0 ELSE 1 END', [$tour->currency])
-                ->orderByRaw('CASE WHEN currency = ? AND price_from IS NOT NULL THEN ABS(price_from - ?) END', [$tour->currency, (float) $tour->price_from]))
-            ->orderByRaw('CASE WHEN duration_days >= ? THEN duration_days - ? ELSE ? - duration_days END', array_fill(0, 3, (int) $tour->duration_days))
+        $rules = $tour->package_details['related_tour_rules'] ?? ['tour_type', 'budget', 'categories'];
+        $categoryIds = $tour->categories->pluck('id')->all();
+        $query = TourPackage::with('destination')
+            ->publiclyVisible()
+            ->where('id', '!=', $tour->id)
+            ->where('duration_days', (int) $tour->duration_days);
+
+        if (in_array('tour_type', $rules, true)) {
+            $query->where('tour_type', $tour->tour_type);
+        }
+        if (in_array('budget', $rules, true) && $tour->price_from !== null) {
+            $price = (float) $tour->price_from;
+            $query->where('currency', $tour->currency)
+                ->whereBetween('price_from', [max(0, $price * 0.7), $price * 1.3]);
+        }
+        if (in_array('categories', $rules, true) && $categoryIds) {
+            $query->whereHas('categories', fn ($categories) => $categories->whereIn('tour_categories.id', $categoryIds));
+        }
+
+        return $query
+            ->when($tour->price_from !== null, fn ($related) => $related->orderByRaw('ABS(price_from - ?)', [(float) $tour->price_from]))
             ->latest('published_at')->orderByDesc('id')->limit(3)->get();
     }
 }

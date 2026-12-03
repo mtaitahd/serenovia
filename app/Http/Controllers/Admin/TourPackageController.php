@@ -176,10 +176,17 @@ class TourPackageController extends Controller
             'practical_details.guide' => ['nullable', 'string', 'max:180'],
             'practical_details.activities' => ['nullable', 'string', 'max:180'],
             'practical_details.arrival' => ['nullable', 'string', 'max:180'],
-            'package_details' => ['nullable', 'array:subtitle,seo_title,meta_description,faqs,itinerary_option_ids'],
+            'package_details' => ['nullable', 'array:subtitle,meta_title,seo_title,meta_description,meta_keywords,noindex,activities,related_tour_rules,faqs,itinerary_option_ids'],
             'package_details.subtitle' => ['nullable', 'string', 'max:255'],
+            'package_details.meta_title' => ['nullable', 'string', 'max:120'],
             'package_details.seo_title' => ['nullable', 'string', 'max:120'],
             'package_details.meta_description' => ['nullable', 'string', 'max:500'],
+            'package_details.meta_keywords' => ['nullable', 'string', 'max:500'],
+            'package_details.noindex' => ['nullable', 'boolean'],
+            'package_details.activities' => ['nullable', 'array', 'max:18'],
+            'package_details.activities.*' => ['string', Rule::in(array_keys(TourPackage::ACTIVITY_OPTIONS))],
+            'package_details.related_tour_rules' => ['nullable', 'array', 'max:3'],
+            'package_details.related_tour_rules.*' => ['string', Rule::in(['tour_type', 'budget', 'categories'])],
             'package_details.faqs' => ['nullable', 'array', 'max:30'],
             'package_details.faqs.*' => ['array:question,answer'],
             'package_details.faqs.*.question' => ['nullable', 'required_with:package_details.faqs.*.answer', 'string', 'max:500'],
@@ -243,6 +250,9 @@ class TourPackageController extends Controller
         }
         if (array_key_exists('package_details', $data)) {
             $details = $data['package_details'] ?? [];
+            $details['activities'] = array_values(array_unique($details['activities'] ?? []));
+            $details['related_tour_rules'] = array_values(array_unique($details['related_tour_rules'] ?? []));
+            $details['noindex'] = (bool) ($details['noindex'] ?? false);
             $details['faqs'] = array_values(array_filter($details['faqs'] ?? [], fn ($faq) => trim($faq['question'] ?? '') !== '' && trim($faq['answer'] ?? '') !== ''));
             $details['itinerary_option_ids'] = array_map('intval', $details['itinerary_option_ids'] ?? []);
             $data['package_details'] = $details;

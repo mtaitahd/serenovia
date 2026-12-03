@@ -15,6 +15,7 @@
         $seo['description'] = \App\Support\SeoMetadata::text($seoDescription);
     @endphp
     <meta name="description" content="{{ $seo['description'] }}">
+    @if(!empty($seo['keywords']))<meta name="keywords" content="{{ $seo['keywords'] }}">@endif
     <title>{{ $seoTitle }}</title>
     <link rel="canonical" href="{{ $seo['canonical'] }}">
     <meta name="robots" content="{{ $seo['robots'] }}">

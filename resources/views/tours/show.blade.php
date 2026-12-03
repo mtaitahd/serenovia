@@ -45,7 +45,10 @@
                 <section class="safari-section"><h2>Itinerary options</h2><div class="safari-tags">@foreach($itineraryOptions as $option)<a class="text-link" href="{{ route('tours.show', ['tour' => $option->slug, 'section' => 'itinerary']) }}">{{ $option->duration_days }} days · {{ $option->title }}</a>@endforeach</div></section>
             @endif
             <div data-tour-panel="overview" @if($activeTab !== 'overview') hidden @endif>
-            <section class="safari-section" id="overview"><span class="eyebrow">THE EXPERIENCE</span><h2>Overview</h2>@if($tour->categories->isNotEmpty())<div class="safari-tags">@foreach($tour->categories as $category)<span>{{ $category->name }}</span>@endforeach</div>@endif<div class="prose">{!! \App\Support\RichText::display($tour->description ?: $tour->summary) !!}</div>
+            <section class="safari-section" id="overview"><span class="eyebrow">THE EXPERIENCE</span><h2>Overview</h2>@if($tour->categories->isNotEmpty())<div class="safari-tags">@foreach($tour->categories as $category)<span>{{ $category->name }}</span>@endforeach</div>@endif
+                @php($activityKeys = $tour->package_details['activities'] ?? [])
+                @if($activityKeys)<div class="safari-tags" aria-label="Package activities">@foreach($activityKeys as $activityKey)@if(isset(\App\Models\TourPackage::ACTIVITY_OPTIONS[$activityKey]))<span>{{ \App\Models\TourPackage::ACTIVITY_OPTIONS[$activityKey] }}</span>@endif @endforeach</div>@endif
+                <div class="prose">{!! \App\Support\RichText::display($tour->description ?: $tour->summary) !!}</div>
                 @if($tour->starting_point || $tour->ending_point)<div class="safari-route">@if($tour->starting_point)<div><span>YOUR JOURNEY BEGINS</span><strong>{{ $tour->starting_point }}</strong></div>@endif<span aria-hidden="true">⟶</span>@if($tour->ending_point)<div><span>YOUR JOURNEY ENDS</span><strong>{{ $tour->ending_point }}</strong></div>@endif</div>@endif
             </section>
             @if(count($itineraryDays) && $tour->route_map_enabled)

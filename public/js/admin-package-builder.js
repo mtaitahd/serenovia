@@ -7,8 +7,24 @@ document.addEventListener('DOMContentLoaded', () => {
     const progress = document.getElementById('builder-progress-fill');
     const progressLabel = document.getElementById('builder-progress-label');
     const stepTitle = document.getElementById('builder-step-title');
-    const titles = ['Package basics', 'Pricing & details', 'Story & route', 'Review & publish'];
+    const titles = ['Package Information', 'Pricing & Setup', 'Itinerary', 'SEO & Publish'];
+    const selectAllActivities = document.getElementById('select-all-package-activities');
+    const activityChoices = [...form.querySelectorAll('[data-package-activity]')];
     let currentStep = 1;
+
+    if (selectAllActivities && activityChoices.length) {
+        const syncActivitySelectAll = () => {
+            const selectedCount = activityChoices.filter(choice => choice.checked).length;
+            selectAllActivities.checked = selectedCount === activityChoices.length;
+            selectAllActivities.indeterminate = selectedCount > 0 && selectedCount < activityChoices.length;
+        };
+        selectAllActivities.addEventListener('change', () => {
+            activityChoices.forEach(choice => { choice.checked = selectAllActivities.checked; });
+            syncActivitySelectAll();
+        });
+        activityChoices.forEach(choice => choice.addEventListener('change', syncActivitySelectAll));
+        syncActivitySelectAll();
+    }
 
     function showStep(step) {
         currentStep = Math.max(1, Math.min(4, Number(step)));

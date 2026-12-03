@@ -10,6 +10,27 @@ class TourPackage extends Model
 {
     use \App\Models\Concerns\StablePublicSlug;
 
+    public const ACTIVITY_OPTIONS = [
+        'game_drive' => 'Game Drive Safari',
+        'mountain_climbing' => 'Mountain Climbing, Hiking & Trekking',
+        'beach_island' => 'Beach Holidays & Island Escapes',
+        'cultural_village' => 'Cultural & Village Tours',
+        'gorilla_trekking' => 'Gorilla Trekking',
+        'bird_watching' => 'Bird Watching Safari',
+        'hot_air_balloon' => 'Hot Air Balloon Safari',
+        'diving' => 'Diving',
+        'wellness' => 'Wellness & Spa Retreats',
+        'fishing' => 'Fishing Excursion',
+        'photography' => 'Photography Tour',
+        'chimpanzee_trekking' => 'Chimpanzee Trekking',
+        'primate_trekking' => 'Primate Trekking',
+        'snorkeling' => 'Snorkeling',
+        'sightseeing' => 'Sightseeing Tour',
+        'fly_in_safari' => 'Fly-In / Fly-Out Safari',
+        'day_trip' => 'Day Trip',
+        'airport_transfer' => 'Airport Transfer',
+    ];
+
     public function scopePubliclyVisible($query)
     {
         $query->where('status', 'published');
@@ -24,7 +45,7 @@ class TourPackage extends Model
         'transport' => 'Transport',
         'meals' => 'Meals included',
         'guide' => 'Guide',
-        'activities' => 'Activities',
+        'activities' => 'Additional activity notes',
         'arrival' => 'Getting there',
     ];
 
@@ -60,7 +81,7 @@ class TourPackage extends Model
 
     public function searchTitle(string $brand): string
     {
-        $custom = trim((string) ($this->package_details['seo_title'] ?? ''));
+        $custom = trim((string) ($this->package_details['meta_title'] ?? $this->package_details['seo_title'] ?? ''));
         $title = $custom !== '' ? $custom : trim($this->title);
 
         // Keep the operator name in the generated title suffix, not duplicated in the package name.

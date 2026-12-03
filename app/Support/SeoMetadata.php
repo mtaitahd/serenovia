@@ -39,9 +39,13 @@ final class SeoMetadata
         };
         $image = $settings['hero_image'] ?? 'images/serenovia-logo.png';
         $type = 'website';
+        $keywords = '';
+        $packageNoindex = false;
         if (isset($data['tour'])) {
             $description = $data['tour']->searchDescription();
             $image = SafariPhotography::tour($data['tour']);
+            $keywords = trim((string) ($data['tour']->package_details['meta_keywords'] ?? ''));
+            $packageNoindex = (bool) ($data['tour']->package_details['noindex'] ?? false);
         } elseif (isset($data['destination'])) {
             $description = $data['destination']->summary ?: $data['destination']->description;
             $image = $data['destination']->image_path ?: $image;
@@ -55,7 +59,8 @@ final class SeoMetadata
             'description' => self::text($description),
             'image' => preg_match('#^https?://#i', $image ?? '') ? $image : self::url($image ?: 'images/serenovia-logo.png'),
             'type' => $type,
-            'robots' => $filtered || $request->routeIs('admin.*') ? 'noindex, follow' : 'index, follow, max-image-preview:large',
+            'keywords' => $keywords,
+            'robots' => $filtered || $packageNoindex || $request->routeIs('admin.*') ? 'noindex, follow' : 'index, follow, max-image-preview:large',
         ];
     }
 }
