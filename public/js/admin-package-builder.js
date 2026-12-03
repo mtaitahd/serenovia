@@ -256,6 +256,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 return;
             }
             const removedIndex = cards.indexOf(card) + 1;
+            card.querySelectorAll('textarea[data-rich-notepad]').forEach(field => {
+                window.tinymce?.editors.find(editor => editor.getElement() === field)?.remove();
+            });
             card.remove();
             const count = itineraryCards().length;
             dayCountInput.value = count;
@@ -296,6 +299,9 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     form.addEventListener('restore-package-days', event => {
+        itineraryCards().forEach(card => card.querySelectorAll('textarea[data-rich-notepad]').forEach(field => {
+            window.tinymce?.editors.find(editor => editor.getElement() === field)?.remove();
+        }));
         itineraryList.replaceChildren();
         event.detail.forEach(addItineraryDay);
     });

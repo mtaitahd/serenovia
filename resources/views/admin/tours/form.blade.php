@@ -72,7 +72,7 @@
                     <div class="itinerary-builder-heading"><div><label>ADD YOUR TOUR DAYS</label><small>Set the trip length in Basics. Each day gets its own title and activity notes here.</small></div><button type="button" class="button secondary small" id="add-itinerary-day">＋ Add a day</button></div>
                     <div class="itinerary-map-choice"><label class="checkbox-row"><input type="hidden" name="route_map_enabled" value="0"><input type="checkbox" name="route_map_enabled" value="1" @checked(old('route_map_enabled', $tour->route_map_enabled))><span><b>Need a route map?</b><small>Show an animated journey through pinned itinerary stops. Journey type Mountain uses a walking person; Safari uses a moving car.</small></span></label></div>
                     <div class="itinerary-day-list" id="itinerary-day-list" data-initial-days="{{ json_encode(old('itinerary_days', $tour->itinerary_days ?? [])) }}" data-saved-photos="{{ json_encode(collect($tour->itinerary_days ?? [])->mapWithKeys(fn ($day) => [$day['id'] => $day['images'] ?? []])) }}" data-photo-base="{{ asset('/') }}" data-initial-itinerary="{{ old('itinerary', $tour->itinerary) }}"></div>
-                    <template id="itinerary-day-template"><article class="itinerary-day-card"><header><span data-day-number>DAY 1</span><button type="button" class="text-button" data-remove-itinerary-day>Remove day</button></header><div class="field"><label data-day-title-label>DAY TITLE / LOCATION</label><input data-itinerary-title data-day-field="title" type="text" maxlength="180" placeholder="For example: Serengeti game drive"><small>Name the main destination or activity for this day.</small></div><div class="field"><label data-day-details-label>DAY ACTIVITIES &amp; DESCRIPTION</label><textarea data-itinerary-details data-day-field="details" rows="5" placeholder="Describe transfers, activities, scenery and the day's highlights."></textarea><small>Explain what guests do and experience today. Add route, altitude, distance, walking time, meals, habitat and overnight camp where relevant.</small></div>@include('admin.tours.day-media')</article></template>
+<template id="itinerary-day-template"><article class="itinerary-day-card"><header><span data-day-number>DAY 1</span><button type="button" class="text-button" data-remove-itinerary-day>Remove day</button></header><div class="field"><label data-day-title-label>DAY TITLE / LOCATION</label><input data-itinerary-title data-day-field="title" type="text" maxlength="180" placeholder="For example: Serengeti game drive"><small>Name the main destination or activity for this day.</small></div><div class="field"><label data-day-details-label>DAY ACTIVITIES &amp; DESCRIPTION</label><textarea data-itinerary-details data-day-field="details" data-rich-notepad data-notepad="true" rows="5" placeholder="Describe transfers, activities, scenery and the day's highlights."></textarea><small>Explain what guests do and experience today. Add route, altitude, distance, walking time, meals, habitat and overnight camp where relevant.</small></div>@include('admin.tours.day-media')</article></template>
                     <textarea class="visually-hidden" id="itinerary" name="itinerary" tabindex="-1" aria-hidden="true">{{ old('itinerary', $tour->itinerary) }}</textarea>
                     @if($errors->has('itinerary_days.*'))<small class="field-error">{{ collect($errors->get('itinerary_days.*'))->flatten()->first() }}</small>@endif
                     @error('itinerary')<small class="field-error">{{ $message }}</small>@enderror
@@ -153,7 +153,7 @@
 <dialog class="route-location-dialog" id="route-location-dialog" aria-label="Choose itinerary location"><div class="route-location-heading"><div><h2>Pin this day’s location</h2><p>Move the map and click the destination. You can also enter coordinates in the day form.</p></div><button type="button" class="button secondary small" data-close-route-map>Close</button></div><div id="admin-day-location-map"></div><p data-route-map-status aria-live="polite">Click a place to select it.</p><button type="button" class="button" data-save-route-pin disabled>Use this location</button></dialog>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="" defer></script>
 <script src="{{ $publicBasePath }}/js/admin-itinerary-media.js?v=6" defer></script>
-<script src="{{ $publicBasePath }}/js/admin-package-builder.js?v=9" defer></script>
+<script src="{{ $publicBasePath }}/js/admin-package-builder.js?v=10" defer></script>
 <script src="{{ $publicBasePath }}/js/admin-package-content.js?v=1" defer></script>
 <script src="{{ $publicBasePath }}/js/admin-day-gallery.js?v=4" defer></script>
 <script src="{{ $publicBasePath }}/js/admin-package-recovery.js?v=5" defer></script>
@@ -163,41 +163,78 @@ document.addEventListener('DOMContentLoaded', function () {
     const form = document.querySelector('.package-builder');
     if (!form) return;
     const textarea = document.getElementById('description');
-    if (!textarea || window.tinymce?.get('description')) return;
+    if (!textarea) return;
     const editorStatus = document.getElementById('overview-editor-status');
     if (editorStatus) {
         editorStatus.textContent = 'Loading the rich-text editor…';
         editorStatus.hidden = false;
     }
 
-    function startOverviewEditor(baseUrl) {
-        const sharedConfig = Object.assign({ base_url: baseUrl }, @include('admin.partials.tinymce-notepad'));
-        const overviewConfig = Object.assign({
-            selector: '#description',
+    const queuedDayEditors = new WeakSet();
+    let dayEditorObserver = null;
+
+    function initRichEditor(target, baseUrl) {
+        if (!target || target.dataset.richEditorLoading === 'true' || window.tinymce?.get(target.id)) return;
+        target.dataset.richEditorLoading = 'true';
+        const config = Object.assign({
+            target: target,
+            base_url: baseUrl,
             setup: function (editor) {
                 editor.on('input change undo redo', function () {
                     editor.save();
-                    textarea.dispatchEvent(new Event('input', { bubbles: true }));
-                    textarea.dispatchEvent(new Event('change', { bubbles: true }));
+                    target.dispatchEvent(new Event('input', { bubbles: true }));
+                    target.dispatchEvent(new Event('change', { bubbles: true }));
                 });
                 editor.on('init', function () {
-                    if (editorStatus) editorStatus.hidden = true;
-                    if (!textarea.closest('[data-builder-step]')?.hidden) editor.fire('ResizeEditor');
+                    if (target === textarea && editorStatus) editorStatus.hidden = true;
+                    if (!target.closest('[data-builder-step]')?.hidden) editor.fire('ResizeEditor');
                 });
             }
-        }, sharedConfig);
+        }, @include('admin.partials.tinymce-notepad'));
 
-        tinymce.init(overviewConfig).catch(function () {
-            if (editorStatus) {
+        window.tinymce.init(config).catch(function () {
+            delete target.dataset.richEditorLoading;
+            if (target === textarea && editorStatus) {
                 editorStatus.textContent = 'The rich-text editor could not start. You can still type in this field.';
                 editorStatus.hidden = false;
             }
         });
     }
 
+    function watchDayEditor(target, baseUrl) {
+        if (!target || queuedDayEditors.has(target)) return;
+        queuedDayEditors.add(target);
+        if (!dayEditorObserver) {
+            if (!('IntersectionObserver' in window)) {
+                form.querySelectorAll('textarea[data-rich-notepad]').forEach(function (field) { initRichEditor(field, baseUrl); });
+                return;
+            }
+            dayEditorObserver = new IntersectionObserver(function (entries) {
+                entries.forEach(function (entry) {
+                    if (!entry.isIntersecting) return;
+                    dayEditorObserver.unobserve(entry.target);
+                    initRichEditor(entry.target, baseUrl);
+                });
+            }, { rootMargin: '180px 0px' });
+        }
+        dayEditorObserver.observe(target);
+    }
+
+    function startPackageEditors(baseUrl) {
+        if (!window.tinymce) return;
+        initRichEditor(textarea, baseUrl);
+        form.querySelectorAll('textarea[data-rich-notepad]').forEach(function (field) { watchDayEditor(field, baseUrl); });
+        const itinerary = document.getElementById('itinerary-day-list');
+        if (itinerary) {
+            new MutationObserver(function () {
+                itinerary.querySelectorAll('textarea[data-rich-notepad]').forEach(function (field) { watchDayEditor(field, baseUrl); });
+            }).observe(itinerary, { childList: true, subtree: true });
+        }
+    }
+
     function loadTinyMceFrom(candidates, index) {
         if (window.tinymce) {
-            startOverviewEditor(new URL(candidates[Math.max(0, index - 1)], window.location.href).href.replace(/\/tinymce\.min\.js(?:\?.*)?$/, ''));
+            startPackageEditors(new URL(candidates[Math.max(0, index - 1)], window.location.href).href.replace(/\/tinymce\.min\.js(?:\?.*)?$/, ''));
             return;
         }
         if (index >= candidates.length) {
@@ -210,9 +247,9 @@ document.addEventListener('DOMContentLoaded', function () {
 
         const script = document.createElement('script');
         const url = new URL(candidates[index], window.location.href);
-        url.searchParams.set('v', '4');
+        url.searchParams.set('v', '5');
         script.src = url.href;
-        script.onload = function () { startOverviewEditor(url.href.replace(/\/tinymce\.min\.js(?:\?.*)?$/, '')); };
+        script.onload = function () { startPackageEditors(url.href.replace(/\/tinymce\.min\.js(?:\?.*)?$/, '')); };
         script.onerror = function () { script.remove(); loadTinyMceFrom(candidates, index + 1); };
         document.head.appendChild(script);
     }
@@ -229,9 +266,13 @@ document.addEventListener('DOMContentLoaded', function () {
         if (Number(event.detail?.step) === 3) {
             requestAnimationFrame(function () {
                 window.tinymce?.get('description')?.fire('ResizeEditor');
+                form.querySelectorAll('textarea[data-rich-notepad]').forEach(function (field) {
+                    if (!window.tinymce?.get(field.id) && dayEditorObserver) dayEditorObserver.observe(field);
+                });
             });
         }
     });
+    form.addEventListener('submit', function () { window.tinymce?.triggerSave(); }, true);
     window.addEventListener('package-recovery-ready', function () {
         const editor = window.tinymce?.get('description');
         if (textarea && editor?.initialized) editor.setContent(textarea.value || '');
