@@ -67,7 +67,7 @@
         <section class="builder-panel" data-builder-step="3" hidden>
             <div class="builder-panel-heading"><span class="eyebrow">03 / STORY & ROUTE</span><h2>Bring the route to life</h2><p>Explain what makes the journey memorable and what guests can expect each day.</p></div>
             <div class="form-grid">
-                <div class="field full"><label for="description">OVERVIEW</label><textarea id="description" name="description" class="form-control tinymce-editor" data-rich-notepad data-notepad="true" rows="8" maxlength="30000">{{ old('description', $tour->description) }}</textarea>@error('description')<small class="field-error">{{ $message }}</small>@enderror<small>Describe the route, standout experiences, pace and the guests it suits. This is the main package story shown on the public page.</small></div>
+                <div class="field full"><label for="description">OVERVIEW</label><textarea id="description" name="description" class="form-control tinymce-editor" data-rich-notepad data-notepad="true" rows="8" maxlength="30000">{{ old('description', $tour->description) }}</textarea><small id="overview-editor-status" aria-live="polite" hidden>Loading the rich-text editor…</small>@error('description')<small class="field-error">{{ $message }}</small>@enderror<small>Describe the route, standout experiences, pace and the guests it suits. This is the main package story shown on the public page.</small></div>
                 <div class="field full itinerary-field">
                     <div class="itinerary-builder-heading"><div><label>ADD YOUR TOUR DAYS</label><small>Set the trip length in Basics. Each day gets its own title and activity notes here.</small></div><button type="button" class="button secondary small" id="add-itinerary-day">＋ Add a day</button></div>
                     <div class="itinerary-map-choice"><label class="checkbox-row"><input type="hidden" name="route_map_enabled" value="0"><input type="checkbox" name="route_map_enabled" value="1" @checked(old('route_map_enabled', $tour->route_map_enabled))><span><b>Need a route map?</b><small>Show an animated journey through pinned itinerary stops. Journey type Mountain uses a walking person; Safari uses a moving car.</small></span></label></div>
@@ -158,7 +158,7 @@
 <script src="{{ $publicBasePath }}/js/admin-day-gallery.js?v=4" defer></script>
 <script src="{{ $publicBasePath }}/js/admin-package-recovery.js?v=4" defer></script>
 <script src="{{ $publicBasePath }}/js/admin-package-notepad.js?v=1" defer></script>
-<script src="{{ $publicBasePath }}/asset/js/tinymce/tinymce.min.js?v=1"></script>
+<script src="{{ $publicBasePath }}/asset/js/tinymce/tinymce.min.js?v=2"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function () {
     const form = document.querySelector('.package-builder');
@@ -166,16 +166,27 @@ document.addEventListener('DOMContentLoaded', function () {
     const sharedConfig = Object.assign({
         base_url: @json($publicBasePath . '/asset/js/tinymce')
     }, @include('admin.partials.tinymce-notepad'));
-    let recoveryReady = false;
     let currentStep = Number(form.querySelector('[data-builder-step]:not([hidden])')?.dataset.builderStep || 1);
     let editorNumber = 0;
+    const editorStatus = document.getElementById('overview-editor-status');
 
     function initRichNotepads() {
-        if (!recoveryReady || currentStep !== 3 || !window.tinymce) return;
+        if (currentStep !== 3) return;
+        if (!window.tinymce) {
+            if (editorStatus) {
+                editorStatus.textContent = 'The rich-text editor could not load. You can still type in this field.';
+                editorStatus.hidden = false;
+            }
+            return;
+        }
         form.querySelectorAll('textarea[data-rich-notepad]').forEach(function (textarea) {
             if (textarea.dataset.tinymcePending || tinymce.get(textarea.id)) return;
             if (!textarea.id) textarea.id = 'package-rich-description-' + (++editorNumber);
             textarea.dataset.tinymcePending = 'true';
+            if (editorStatus && textarea.id === 'description') {
+                editorStatus.textContent = 'Loading the rich-text editor…';
+                editorStatus.hidden = false;
+            }
             tinymce.init(Object.assign({}, sharedConfig, {
                 target: textarea,
                 setup: function (editor) {
@@ -184,9 +195,19 @@ document.addEventListener('DOMContentLoaded', function () {
                         textarea.dispatchEvent(new Event('input', { bubbles: true }));
                         textarea.dispatchEvent(new Event('change', { bubbles: true }));
                     });
-                    editor.on('init', function () { delete textarea.dataset.tinymcePending; });
+                    editor.on('init', function () {
+                        delete textarea.dataset.tinymcePending;
+                        if (editorStatus && textarea.id === 'description') editorStatus.hidden = true;
+                        editor.fire('ResizeEditor');
+                    });
                 }
-            })).catch(function () { delete textarea.dataset.tinymcePending; });
+            })).catch(function () {
+                delete textarea.dataset.tinymcePending;
+                if (editorStatus) {
+                    editorStatus.textContent = 'The rich-text editor could not start. You can still type in this field.';
+                    editorStatus.hidden = false;
+                }
+            });
         });
     }
 
@@ -194,16 +215,15 @@ document.addEventListener('DOMContentLoaded', function () {
         currentStep = Number(event.detail?.step || 1);
         initRichNotepads();
     });
-    form.addEventListener('package-recovery-ready', function () {
-        recoveryReady = true;
+    window.addEventListener('package-recovery-ready', function () {
+        form.querySelectorAll('textarea[data-rich-notepad]').forEach(function (textarea) {
+            const editor = window.tinymce?.get(textarea.id);
+            if (editor?.initialized) editor.setContent(textarea.value || '');
+        });
         initRichNotepads();
     });
-    // The recovery script restores saved text before this event, so TinyMCE starts
-    // from the restored textarea values instead of creating an empty editor.
-    window.addEventListener('package-recovery-ready', function () {
-        form.dispatchEvent(new CustomEvent('package-recovery-ready'));
-    }, { once: true });
     new MutationObserver(initRichNotepads).observe(form, { childList: true, subtree: true });
+    initRichNotepads();
 });
 </script>
 @endpush
