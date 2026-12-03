@@ -1,5 +1,5 @@
 @extends('layouts.site')
-@section('title', $tour->title.' · '.$siteSettings['brand_name'])
+@section('title', $tour->searchTitle($siteSettings['brand_name'] ?? 'Serenovia Africa Safaris'))
 @section('description', $tour->searchDescription())
 @push('styles')
     <link rel="stylesheet" href="{{ asset('css/tour-catalogue.css') }}?v=5">

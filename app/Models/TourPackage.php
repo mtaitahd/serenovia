@@ -58,6 +58,46 @@ class TourPackage extends Model
         return $this->title.' with Serenovia Africa Safaris.';
     }
 
+    public function searchTitle(string $brand): string
+    {
+        $custom = trim((string) ($this->package_details['seo_title'] ?? ''));
+        $title = $custom !== '' ? $custom : trim($this->title);
+
+        if ($custom === '') {
+            if ($this->duration_days && ! preg_match('/\b\d+\s*[- ]?\s*days?\b/i', $title)) {
+                $title = $this->duration_days.'-Day '.$title;
+            }
+
+            $destination = trim((string) $this->destination?->name);
+            if ($destination !== '' && ! str_contains(mb_strtolower($title), mb_strtolower($destination))) {
+                $title .= ' – '.$destination;
+            }
+
+            $typeLabel = match (mb_strtolower(trim($this->tour_type))) {
+                'safari' => 'Safari',
+                'mountain' => 'Mountain Trek',
+                'island' => 'Island Holiday',
+                'cultural' => 'Cultural Tour',
+                'day trip' => 'Day Trip',
+                default => trim(ucwords(str_replace(['_', '-'], ' ', $this->tour_type))),
+            };
+            if ($typeLabel !== '' && ! str_contains(mb_strtolower($title), mb_strtolower($typeLabel))) {
+                $title .= ' '.$typeLabel;
+            }
+
+            $startingPoint = trim((string) $this->starting_point);
+            if ($startingPoint !== '' && ! str_contains(mb_strtolower($title), mb_strtolower($startingPoint))) {
+                $title .= ' from '.$startingPoint;
+            }
+        }
+
+        if ($brand !== '' && ! str_contains(mb_strtolower($title), mb_strtolower($brand))) {
+            $title .= ' | '.$brand;
+        }
+
+        return $title;
+    }
+
     public function destination(): BelongsTo
     {
         return $this->belongsTo(Destination::class);

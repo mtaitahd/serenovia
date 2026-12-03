@@ -1,5 +1,5 @@
 @extends('layouts.site')
-@section('title', 'Safari journeys · '.$siteSettings['brand_name'])
+@section('title', 'Tanzania Safari Packages & Tours | '.($siteSettings['brand_name'] ?? 'Serenovia Africa Safaris'))
 @push('styles')
     <link rel="stylesheet" href="{{ asset('css/tour-catalogue.css') }}?v=6">
 @endpush
@@ -7,7 +7,15 @@
     <script src="{{ asset('js/tour-price-range.js') }}?v=2" defer></script>
 @endpush
 @section('content')
-    <section class="listing-hero page-photo-hero">@include('public.hero-image', ['heroKey' => 'safaris'])<span class="eyebrow">{{ $siteSettings['safaris_listing_eyebrow'] ?? 'MADE FOR YOUR KIND OF WONDER' }}</span><h1>{{ $siteSettings['safaris_listing_title'] ?? 'Safari journeys.' }}</h1><p>{{ $siteSettings['safaris_listing_intro'] ?? "Explore the journeys currently being shaped by Serenovia's local team." }}</p></section>
+    @php($safarisTitle = trim($siteSettings['safaris_listing_title'] ?? ''))
+    @if(!str_contains(mb_strtolower($safarisTitle), 'tanzania') || !str_contains(mb_strtolower($safarisTitle), 'safari'))
+        @php($safarisTitle = 'Tanzania Safari Packages & Tours')
+    @endif
+    @php($safarisIntro = trim($siteSettings['safaris_listing_intro'] ?? ''))
+    @if(!str_contains(mb_strtolower($safarisIntro), 'tanzania') || !str_contains(mb_strtolower($safarisIntro), 'safari'))
+        @php($safarisIntro = 'Explore Tanzania safari itineraries by destination and trip length. Compare what each journey includes, then ask our local team for a quote.')
+    @endif
+    <section class="listing-hero page-photo-hero">@include('public.hero-image', ['heroKey' => 'safaris'])<span class="eyebrow">{{ $siteSettings['safaris_listing_eyebrow'] ?? 'TANZANIA SAFARI JOURNEYS' }}</span><h1>{{ $safarisTitle }}</h1><p>{{ $safarisIntro }}</p></section>
     <section class="listing-wrap section-wrap tour-catalogue">
         <aside class="catalogue-sidebar" aria-labelledby="catalogue-filter-title">
         <form class="tour-filters catalogue-filters" method="GET" action="{{ route('tours.index') }}">

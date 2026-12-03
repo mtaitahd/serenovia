@@ -1,11 +1,11 @@
 @extends('admin.layout')
 @section('title', 'Listing Titles')
 @section('content')
-<div class="page-heading"><div><span class="eyebrow">WEBSITE CONTENT / LISTINGS</span><h1>Listing Titles</h1><p>Edit the headings and introductions shown above public listing pages.</p></div></div>
+<div class="page-heading"><div><span class="eyebrow">WEBSITE CONTENT / LISTINGS</span><h1>Listing Titles</h1><p>Edit public listing headings and introductions. Keep the safari heading and introduction specific to Tanzania safari packages.</p></div></div>
 <form class="admin-form" method="POST" action="{{ route('admin.website-content.listing-titles.update', request()->boolean('popup') ? ['popup' => 1] : []) }}">@csrf @method('PUT')
     <div class="form-grid">
         @foreach([
-            'safaris' => ['Safari journeys', 'Safari journeys.', 'Explore the journeys currently being shaped by Serenovia’s local team.'],
+            'safaris' => ['Safari journeys', 'Tanzania Safari Packages & Tours', 'Explore Tanzania safari itineraries by destination and trip length. Compare what each journey includes, then ask our local team for a quote.'],
             'destinations' => ['Destinations', 'Find your place.', 'Explore the landscapes and communities that make Tanzania feel like nowhere else.'],
             'journal' => ['Journal', 'The Serenovia journal.', 'Small stories, local perspectives and inspiration for the places that stay with you.'],
         ] as $key => $defaults)

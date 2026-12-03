@@ -8,6 +8,13 @@ final class SeoReadiness
     public static function warnings(TourPackage $tour): array
     {
         $warnings = [];
+        $title = mb_strtolower($tour->title);
+        $destination = mb_strtolower((string) $tour->destination?->name);
+        if (($destination !== '' && ! str_contains($title, $destination))
+            || ! preg_match('/\b(safari|trek|climb|hike|tour|holiday|trip)\b/i', $tour->title)
+            || ! preg_match('/\b\d+\s*[- ]?\s*days?\b/i', $tour->title)) {
+            $warnings[] = 'For a clearer search result, include the main destination, trip type and duration in the package title where they fit naturally.';
+        }
         if (!$tour->summary && !$tour->description) $warnings[] = 'Add a short introduction or overview so travellers and search engines can understand this tour.';
         if (!$tour->itinerary && !$tour->itinerary_days) $warnings[] = 'Add the day-by-day itinerary before publishing.';
         if (!$tour->starting_point || !$tour->ending_point) $warnings[] = 'Confirm the starting and ending locations.';
