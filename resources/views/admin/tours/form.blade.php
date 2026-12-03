@@ -163,61 +163,57 @@
 document.addEventListener('DOMContentLoaded', function () {
     const form = document.querySelector('.package-builder');
     if (!form) return;
+    const textarea = document.getElementById('description');
+    if (!textarea || window.tinymce?.get('description')) return;
     const sharedConfig = Object.assign({
         base_url: @json($publicBasePath . '/asset/js/tinymce')
     }, @include('admin.partials.tinymce-notepad'));
-    let currentStep = Number(form.querySelector('[data-builder-step]:not([hidden])')?.dataset.builderStep || 1);
     const editorStatus = document.getElementById('overview-editor-status');
 
-    function initRichNotepads() {
-        if (currentStep !== 3) return;
-        if (!window.tinymce) {
-            if (editorStatus) {
-                editorStatus.textContent = 'The rich-text editor could not load. You can still type in this field.';
-                editorStatus.hidden = false;
-            }
-            return;
-        }
-        const textarea = document.getElementById('description');
-        if (!textarea || textarea.dataset.tinymcePending || tinymce.get('description')) return;
-        textarea.dataset.tinymcePending = 'true';
+    if (!window.tinymce) {
         if (editorStatus) {
-            editorStatus.textContent = 'Loading the rich-text editor…';
+            editorStatus.textContent = 'The rich-text editor could not load. You can still type in this field.';
             editorStatus.hidden = false;
         }
-        tinymce.init(Object.assign({}, sharedConfig, {
-            target: textarea,
-            setup: function (editor) {
-                editor.on('input change undo redo', function () {
-                    editor.save();
-                    textarea.dispatchEvent(new Event('input', { bubbles: true }));
-                    textarea.dispatchEvent(new Event('change', { bubbles: true }));
-                });
-                editor.on('init', function () {
-                    delete textarea.dataset.tinymcePending;
-                    if (editorStatus) editorStatus.hidden = true;
-                });
-            }
-        })).catch(function () {
-            delete textarea.dataset.tinymcePending;
-            if (editorStatus) {
-                editorStatus.textContent = 'The rich-text editor could not start. You can still type in this field.';
-                editorStatus.hidden = false;
-            }
-        });
+        return;
     }
 
+    if (editorStatus) {
+        editorStatus.textContent = 'Loading the rich-text editor…';
+        editorStatus.hidden = false;
+    }
+    const overviewConfig = Object.assign({
+        selector: '#description',
+        setup: function (editor) {
+            editor.on('input change undo redo', function () {
+                editor.save();
+                textarea.dispatchEvent(new Event('input', { bubbles: true }));
+                textarea.dispatchEvent(new Event('change', { bubbles: true }));
+            });
+            editor.on('init', function () {
+                if (editorStatus) editorStatus.hidden = true;
+            });
+        }
+    }, sharedConfig);
+
+    tinymce.init(overviewConfig).catch(function () {
+        if (editorStatus) {
+            editorStatus.textContent = 'The rich-text editor could not start. You can still type in this field.';
+            editorStatus.hidden = false;
+        }
+    });
+
     form.addEventListener('package-builder-step', function (event) {
-        currentStep = Number(event.detail?.step || 1);
-        initRichNotepads();
+        if (Number(event.detail?.step) === 3) {
+            requestAnimationFrame(function () {
+                window.tinymce?.get('description')?.fire('ResizeEditor');
+            });
+        }
     });
     window.addEventListener('package-recovery-ready', function () {
-        const textarea = document.getElementById('description');
         const editor = window.tinymce?.get('description');
         if (textarea && editor?.initialized) editor.setContent(textarea.value || '');
-        initRichNotepads();
     });
-    initRichNotepads();
 });
 </script>
 @endpush
