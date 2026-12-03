@@ -158,7 +158,7 @@
 <script src="{{ $publicBasePath }}/js/admin-day-gallery.js?v=4" defer></script>
 <script src="{{ $publicBasePath }}/js/admin-package-recovery.js?v=5" defer></script>
 <script src="{{ $publicBasePath }}/js/admin-package-notepad.js?v=1" defer></script>
-<script src="{{ $publicBasePath }}/asset/js/tinymce/tinymce.min.js?v=2"></script>
+<script src="{{ asset('asset/js/tinymce/tinymce.min.js') }}?v=3"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function () {
     const form = document.querySelector('.package-builder');
@@ -166,7 +166,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const textarea = document.getElementById('description');
     if (!textarea || window.tinymce?.get('description')) return;
     const sharedConfig = Object.assign({
-        base_url: @json($publicBasePath . '/asset/js/tinymce')
+        base_url: @json(asset('asset/js/tinymce'))
     }, @include('admin.partials.tinymce-notepad'));
     const editorStatus = document.getElementById('overview-editor-status');
 
