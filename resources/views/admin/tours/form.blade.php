@@ -67,7 +67,25 @@
         <section class="builder-panel" data-builder-step="3" hidden>
             <div class="builder-panel-heading"><span class="eyebrow">03 / STORY & ROUTE</span><h2>Bring the route to life</h2><p>Explain what makes the journey memorable and what guests can expect each day.</p></div>
             <div class="form-grid">
-                <div class="field full"><label for="description">TOUR OVERVIEW</label><textarea id="description" name="description" rows="8" placeholder="Tell the story of this experience">{{ old('description', $tour->description) }}</textarea><small>Describe the overall route, its highlights and who it suits. Add daily activities in the day cards below; do not repeat the full itinerary here.</small></div>
+                <div class="field full"><label id="description-label" for="description-editor">OVERVIEW</label><textarea class="visually-hidden" id="description" name="description" rows="8" maxlength="30000" data-rich-editor-source>{{ old('description', $tour->description) }}</textarea>
+                    <div class="package-rich-editor" data-rich-editor>
+                        <div class="package-rich-toolbar" role="toolbar" aria-label="Overview formatting tools">
+                            <select aria-label="Text format" data-rich-format><option value="p">Paragraph</option><option value="h2">Heading 2</option><option value="h3">Heading 3</option><option value="blockquote">Quote</option></select>
+                            <select aria-label="Font family" data-rich-font><option value="Arial">Arial</option><option value="Helvetica">Helvetica</option><option value="Georgia">Georgia</option><option value="Poppins">Poppins</option></select>
+                            <select aria-label="Font size" data-rich-size><option value="12px">12pt</option><option value="14px">14pt</option><option value="16px">16pt</option><option value="18px">18pt</option><option value="24px">24pt</option></select>
+                            <span class="rich-toolbar-divider"></span>
+                            <button type="button" data-rich-command="bold" aria-label="Bold"><strong>B</strong></button><button type="button" data-rich-command="italic" aria-label="Italic"><em>I</em></button><button type="button" data-rich-command="underline" aria-label="Underline"><u>U</u></button>
+                            <span class="rich-toolbar-divider"></span>
+                            <button type="button" data-rich-command="insertUnorderedList" aria-label="Bulleted list">• List</button><button type="button" data-rich-command="insertOrderedList" aria-label="Numbered list">1. List</button><button type="button" data-rich-command="justifyLeft" aria-label="Align left">⇤</button><button type="button" data-rich-command="justifyCenter" aria-label="Align center">↔</button><button type="button" data-rich-command="justifyRight" aria-label="Align right">⇥</button>
+                            <span class="rich-toolbar-divider"></span>
+                            <button type="button" data-rich-link>Link</button><button type="button" data-rich-table>Table</button><button type="button" data-rich-command="undo" aria-label="Undo">↶</button><button type="button" data-rich-command="redo" aria-label="Redo">↷</button>
+                        </div>
+                        <div id="description-editor" class="package-rich-content" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="description-label" data-rich-content>{!! \App\Support\RichText::display(old('description', $tour->description)) !!}</div>
+                        <div class="package-rich-status"><span>Overview editor</span><output data-rich-count>0 words</output></div>
+                    </div>
+                    @error('description')<small class="field-error">{{ $message }}</small>@enderror
+                    <small>Describe the overall route, its highlights and who it suits. Use the toolbar to format text, headings, lists and links. Add daily activities in the day cards below.</small>
+                </div>
                 <div class="field full itinerary-field">
                     <div class="itinerary-builder-heading"><div><label>ADD YOUR TOUR DAYS</label><small>Set the trip length in Basics. Each day gets its own title and activity notes here.</small></div><button type="button" class="button secondary small" id="add-itinerary-day">＋ Add a day</button></div>
                     <div class="itinerary-map-choice"><label class="checkbox-row"><input type="hidden" name="route_map_enabled" value="0"><input type="checkbox" name="route_map_enabled" value="1" @checked(old('route_map_enabled', $tour->route_map_enabled))><span><b>Need a route map?</b><small>Show an animated journey through pinned itinerary stops. Journey type Mountain uses a walking person; Safari uses a moving car.</small></span></label></div>
@@ -147,7 +165,7 @@
 @endpush
 @push('styles')
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{{ $publicBasePath }}/css/admin-package-notepad.css?v=2">
+<link rel="stylesheet" href="{{ $publicBasePath }}/css/admin-package-notepad.css?v=3">
 @endpush
 @push('scripts')
 <dialog class="route-location-dialog" id="route-location-dialog" aria-label="Choose itinerary location"><div class="route-location-heading"><div><h2>Pin this day’s location</h2><p>Move the map and click the destination. You can also enter coordinates in the day form.</p></div><button type="button" class="button secondary small" data-close-route-map>Close</button></div><div id="admin-day-location-map"></div><p data-route-map-status aria-live="polite">Click a place to select it.</p><button type="button" class="button" data-save-route-pin disabled>Use this location</button></dialog>
@@ -158,5 +176,6 @@
 <script src="{{ $publicBasePath }}/js/admin-day-gallery.js?v=4" defer></script>
 <script src="{{ $publicBasePath }}/js/admin-package-recovery.js?v=3" defer></script>
 <script src="{{ $publicBasePath }}/js/admin-package-notepad.js?v=1" defer></script>
+<script src="{{ $publicBasePath }}/js/admin-package-rich-editor.js?v=1" defer></script>
 @endpush
 
