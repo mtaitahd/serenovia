@@ -67,12 +67,12 @@
         <section class="builder-panel" data-builder-step="3" hidden>
             <div class="builder-panel-heading"><span class="eyebrow">03 / STORY & ROUTE</span><h2>Bring the route to life</h2><p>Explain what makes the journey memorable and what guests can expect each day.</p></div>
             <div class="form-grid">
-                <div class="field full"><label for="description">OVERVIEW</label><textarea id="description" name="description" class="form-control tinymce-editor" data-notepad="true" rows="8" maxlength="30000">{{ old('description', $tour->description) }}</textarea>@error('description')<small class="field-error">{{ $message }}</small>@enderror<small>Describe the overall route, its highlights and who it suits. Add daily activities in the day cards below.</small></div>
+                <div class="field full"><label for="description">OVERVIEW</label><textarea id="description" name="description" class="form-control tinymce-editor" data-rich-notepad data-notepad="true" rows="8" maxlength="30000">{{ old('description', $tour->description) }}</textarea>@error('description')<small class="field-error">{{ $message }}</small>@enderror<small>Describe the route, standout experiences, pace and the guests it suits. This is the main package story shown on the public page.</small></div>
                 <div class="field full itinerary-field">
                     <div class="itinerary-builder-heading"><div><label>ADD YOUR TOUR DAYS</label><small>Set the trip length in Basics. Each day gets its own title and activity notes here.</small></div><button type="button" class="button secondary small" id="add-itinerary-day">＋ Add a day</button></div>
                     <div class="itinerary-map-choice"><label class="checkbox-row"><input type="hidden" name="route_map_enabled" value="0"><input type="checkbox" name="route_map_enabled" value="1" @checked(old('route_map_enabled', $tour->route_map_enabled))><span><b>Need a route map?</b><small>Show an animated journey through pinned itinerary stops. Journey type Mountain uses a walking person; Safari uses a moving car.</small></span></label></div>
                     <div class="itinerary-day-list" id="itinerary-day-list" data-initial-days="{{ json_encode(old('itinerary_days', $tour->itinerary_days ?? [])) }}" data-saved-photos="{{ json_encode(collect($tour->itinerary_days ?? [])->mapWithKeys(fn ($day) => [$day['id'] => $day['images'] ?? []])) }}" data-photo-base="{{ asset('/') }}" data-initial-itinerary="{{ old('itinerary', $tour->itinerary) }}"></div>
-                    <template id="itinerary-day-template"><article class="itinerary-day-card"><header><span data-day-number>DAY 1</span><button type="button" class="text-button" data-remove-itinerary-day>Remove day</button></header><div class="field"><label data-day-title-label>DAY TITLE / LOCATION</label><input data-itinerary-title data-day-field="title" type="text" maxlength="180" placeholder="For example: Serengeti game drive"></div><div class="field"><label data-day-details-label>DAY DESCRIPTION</label><textarea data-itinerary-details data-day-field="details" rows="4" placeholder="Describe this day’s route and activities. Add altitude, distance, hiking time, habitat, meals and camp in the day details."></textarea></div>@include('admin.tours.day-media')</article></template>
+                    <template id="itinerary-day-template"><article class="itinerary-day-card"><header><span data-day-number>DAY 1</span><button type="button" class="text-button" data-remove-itinerary-day>Remove day</button></header><div class="field"><label data-day-title-label>DAY TITLE / LOCATION</label><input data-itinerary-title data-day-field="title" type="text" maxlength="180" placeholder="For example: Serengeti game drive"><small>Name the main destination or activity for this day.</small></div><div class="field"><label data-day-details-label>DAY ACTIVITIES &amp; DESCRIPTION</label><textarea class="tinymce-editor" data-rich-notepad data-notepad="true" data-itinerary-details data-day-field="details" rows="5" placeholder="Describe transfers, activities, scenery and the day's highlights."></textarea><small>Explain what guests do and experience today. Add route, altitude, distance, walking time, meals, habitat and overnight camp where relevant.</small></div>@include('admin.tours.day-media')</article></template>
                     <textarea class="visually-hidden" id="itinerary" name="itinerary" tabindex="-1" aria-hidden="true">{{ old('itinerary', $tour->itinerary) }}</textarea>
                     @if($errors->has('itinerary_days.*'))<small class="field-error">{{ collect($errors->get('itinerary_days.*'))->flatten()->first() }}</small>@endif
                     @error('itinerary')<small class="field-error">{{ $message }}</small>@enderror
@@ -103,12 +103,12 @@
                 <h3>SEO Settings</h3>
                 <p><strong>Package Title</strong> is the public package name. These Meta fields control the search title and description shown for this package.</p>
                 <div class="form-grid">
-                    <div class="field full"><label for="package-meta-title">META TITLE</label><input id="package-meta-title" name="package_details[meta_title]" maxlength="120" value="{{ old('package_details.meta_title', old('package_details.seo_title', $tour->package_details['meta_title'] ?? $tour->package_details['seo_title'] ?? '')) }}" placeholder="Leave blank to generate from the package title"><small>Recommended: 50–60 characters. If blank, Serenovia generates a title from the package details and adds the brand.</small>@error('package_details.meta_title')<small class="field-error">{{ $message }}</small>@enderror</div>
-                    <div class="field full"><label for="package-meta-description">META DESCRIPTION</label><textarea id="package-meta-description" name="package_details[meta_description]" maxlength="500" rows="3" placeholder="Describe the destination, activities and what makes this package useful">{{ old('package_details.meta_description', $tour->package_details['meta_description'] ?? '') }}</textarea><small>Recommended: 150–160 characters. If blank, the short introduction or tour overview is used. Google may choose a different snippet.</small>@error('package_details.meta_description')<small class="field-error">{{ $message }}</small>@enderror</div>
-                    <div class="field full"><label for="package-meta-keywords">META KEYWORDS</label><input id="package-meta-keywords" name="package_details[meta_keywords]" maxlength="500" value="{{ old('package_details.meta_keywords', $tour->package_details['meta_keywords'] ?? '') }}" placeholder="Kilimanjaro, Rongai Route, 6-day climb"><small>Enter a few relevant phrases separated by commas.</small>@error('package_details.meta_keywords')<small class="field-error">{{ $message }}</small>@enderror</div>
+                    <div class="field"><label for="package-meta-title">META TITLE</label><input id="package-meta-title" name="package_details[meta_title]" maxlength="120" value="{{ old('package_details.meta_title', old('package_details.seo_title', $tour->package_details['meta_title'] ?? $tour->package_details['seo_title'] ?? '')) }}" placeholder="Leave blank to generate from the package title"><small>Search result headline for this package. Aim for 50–60 characters. Leave blank to generate it from the public package title.</small>@error('package_details.meta_title')<small class="field-error">{{ $message }}</small>@enderror</div>
+                    <div class="field"><label for="package-meta-keywords">META KEYWORDS</label><input id="package-meta-keywords" name="package_details[meta_keywords]" maxlength="500" value="{{ old('package_details.meta_keywords', $tour->package_details['meta_keywords'] ?? '') }}" placeholder="Kilimanjaro, Rongai Route, 6-day climb"><small>Add a few specific search phrases separated by commas, such as destination, route and trip length.</small>@error('package_details.meta_keywords')<small class="field-error">{{ $message }}</small>@enderror</div>
+                    <div class="field full"><label for="package-meta-description">META DESCRIPTION</label><textarea id="package-meta-description" name="package_details[meta_description]" maxlength="500" rows="4" placeholder="Describe the destination, activities and what makes this package useful">{{ old('package_details.meta_description', $tour->package_details['meta_description'] ?? '') }}</textarea><small>Write a clear, package-specific search summary in about 150–160 characters. Mention the destination and main experience. Leave blank to use the short introduction or overview.</small>@error('package_details.meta_description')<small class="field-error">{{ $message }}</small>@enderror</div>
                     <div class="field full"><label class="checkbox-row"><input type="hidden" name="package_details[noindex]" value="0"><input type="checkbox" name="package_details[noindex]" value="1" @checked((bool) old('package_details.noindex', $tour->package_details['noindex'] ?? false))> Exclude from Google and sitemap (noindex)</label><small>Use this for a published package that should stay accessible by link but not appear in search results.</small></div>
-                    <div class="field full"><label for="summary">SHORT INTRODUCTION (OPTIONAL)</label><textarea id="summary" name="summary" maxlength="500" rows="3" placeholder="Add a concise, package-specific introduction">{{ old('summary', $tour->summary) }}</textarea><small>Shown on the package page. It is also used for the search description when Meta Description is blank.</small></div>
-                    <div class="field"><label for="slug">PAGE ADDRESS</label><input id="slug" name="slug" value="{{ old('slug', $tour->slug) }}" placeholder="Leave blank to make from name">@error('slug')<small class="field-error">{{ $message }}</small>@enderror</div>
+                    <div class="field full"><label for="summary">SHORT INTRODUCTION (OPTIONAL)</label><textarea id="summary" name="summary" maxlength="500" rows="4" placeholder="Briefly introduce this specific safari package">{{ old('summary', $tour->summary) }}</textarea><small>Give visitors a short, inviting summary of this trip. It appears on the package page and can supply the search description when Meta Description is blank.</small></div>
+                    <div class="field"><label for="slug">PAGE ADDRESS</label><input id="slug" name="slug" value="{{ old('slug', $tour->slug) }}" placeholder="Leave blank to create from package title"><small>Keep an existing published address unchanged unless you plan a redirect.</small>@error('slug')<small class="field-error">{{ $message }}</small>@enderror</div>
                 </div>
                 <small>The page address is created from the package title. Keep published addresses unchanged unless you also arrange a redirect.</small>
             </section>
@@ -153,30 +153,55 @@
 <dialog class="route-location-dialog" id="route-location-dialog" aria-label="Choose itinerary location"><div class="route-location-heading"><div><h2>Pin this day’s location</h2><p>Move the map and click the destination. You can also enter coordinates in the day form.</p></div><button type="button" class="button secondary small" data-close-route-map>Close</button></div><div id="admin-day-location-map"></div><p data-route-map-status aria-live="polite">Click a place to select it.</p><button type="button" class="button" data-save-route-pin disabled>Use this location</button></dialog>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="" defer></script>
 <script src="{{ $publicBasePath }}/js/admin-itinerary-media.js?v=6" defer></script>
-<script src="{{ $publicBasePath }}/js/admin-package-builder.js?v=8" defer></script>
+<script src="{{ $publicBasePath }}/js/admin-package-builder.js?v=9" defer></script>
 <script src="{{ $publicBasePath }}/js/admin-package-content.js?v=1" defer></script>
 <script src="{{ $publicBasePath }}/js/admin-day-gallery.js?v=4" defer></script>
-<script src="{{ $publicBasePath }}/js/admin-package-recovery.js?v=3" defer></script>
+<script src="{{ $publicBasePath }}/js/admin-package-recovery.js?v=4" defer></script>
 <script src="{{ $publicBasePath }}/js/admin-package-notepad.js?v=1" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/tinymce@6.8.5/tinymce.min.js"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function () {
-    const overview = document.getElementById('description');
-    if (!overview || !window.tinymce || tinymce.get('description')) return;
+    const form = document.querySelector('.package-builder');
+    if (!form) return;
+    const sharedConfig = @include('admin.partials.tinymce-notepad');
+    let recoveryReady = false;
+    let currentStep = Number(form.querySelector('[data-builder-step]:not([hidden])')?.dataset.builderStep || 1);
+    let editorNumber = 0;
 
-    const overviewConfig = Object.assign({
-        selector: '#description',
-        setup: function (editor) {
-            editor.on('input change undo redo', function () {
-                editor.save();
-                overview.dispatchEvent(new Event('input', { bubbles: true }));
-                overview.dispatchEvent(new Event('change', { bubbles: true }));
-            });
-            editor.on('change', function () { editor.save(); });
-        }
-    }, @include('admin.partials.tinymce-notepad'));
+    function initRichNotepads() {
+        if (!recoveryReady || currentStep !== 3 || !window.tinymce) return;
+        form.querySelectorAll('textarea[data-rich-notepad]').forEach(function (textarea) {
+            if (textarea.dataset.tinymcePending || tinymce.get(textarea.id)) return;
+            if (!textarea.id) textarea.id = 'package-rich-description-' + (++editorNumber);
+            textarea.dataset.tinymcePending = 'true';
+            tinymce.init(Object.assign({}, sharedConfig, {
+                target: textarea,
+                setup: function (editor) {
+                    editor.on('input change undo redo', function () {
+                        editor.save();
+                        textarea.dispatchEvent(new Event('input', { bubbles: true }));
+                        textarea.dispatchEvent(new Event('change', { bubbles: true }));
+                    });
+                    editor.on('init', function () { delete textarea.dataset.tinymcePending; });
+                }
+            })).catch(function () { delete textarea.dataset.tinymcePending; });
+        });
+    }
 
-    tinymce.init(overviewConfig);
+    form.addEventListener('package-builder-step', function (event) {
+        currentStep = Number(event.detail?.step || 1);
+        initRichNotepads();
+    });
+    form.addEventListener('package-recovery-ready', function () {
+        recoveryReady = true;
+        initRichNotepads();
+    });
+    // The recovery script restores saved text before this event, so TinyMCE starts
+    // from the restored textarea values instead of creating an empty editor.
+    window.addEventListener('package-recovery-ready', function () {
+        form.dispatchEvent(new CustomEvent('package-recovery-ready'));
+    }, { once: true });
+    new MutationObserver(initRichNotepads).observe(form, { childList: true, subtree: true });
 });
 </script>
 @endpush

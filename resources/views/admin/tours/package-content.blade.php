@@ -14,11 +14,11 @@
         @foreach(old('package_details.faqs', $tour->package_details['faqs'] ?? []) as $faq)
             <article class="itinerary-day-card" data-package-faq>
                 <div class="field"><label>QUESTION</label><input data-faq-question maxlength="500" value="{{ $faq['question'] ?? '' }}"></div>
-                <div class="field"><label>ANSWER</label><textarea data-faq-answer maxlength="5000" rows="3">{{ $faq['answer'] ?? '' }}</textarea></div>
+                <div class="field"><label>ANSWER</label><textarea class="tinymce-editor" data-rich-notepad data-notepad="true" data-faq-answer maxlength="5000" rows="4">{{ $faq['answer'] ?? '' }}</textarea><small>Answer clearly using package-specific details guests can rely on.</small></div>
                 <button type="button" class="text-button" data-remove-package-faq>Remove question</button>
             </article>
         @endforeach
     </div>
     @if($errors->has('package_details.faqs*'))<small class="field-error">{{ $errors->first('package_details.faqs*') }}</small>@endif
-    <template data-package-faq-template><article class="itinerary-day-card" data-package-faq><div class="field"><label>QUESTION</label><input data-faq-question maxlength="500"></div><div class="field"><label>ANSWER</label><textarea data-faq-answer maxlength="5000" rows="3"></textarea></div><button type="button" class="text-button" data-remove-package-faq>Remove question</button></article></template>
+    <template data-package-faq-template><article class="itinerary-day-card" data-package-faq><div class="field"><label>QUESTION</label><input data-faq-question maxlength="500"><small>Write a question a traveller may ask about this package.</small></div><div class="field"><label>ANSWER</label><textarea class="tinymce-editor" data-rich-notepad data-notepad="true" data-faq-answer maxlength="5000" rows="4"></textarea><small>Answer clearly using package-specific details guests can rely on.</small></div><button type="button" class="text-button" data-remove-package-faq>Remove question</button></article></template>
 </div>

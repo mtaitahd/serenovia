@@ -104,6 +104,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     } catch {
         status.textContent = 'Recovery unavailable in this browser. Save package before leaving.';
     } finally { form.inert = false; }
+    window.dispatchEvent(new CustomEvent('package-recovery-ready'));
     // Polling also catches gallery selections, map pins and rich editor changes.
     const timer = setInterval(()=>save().catch(()=>{}), 1000);
     form.addEventListener('change',()=>save().catch(()=>{}));

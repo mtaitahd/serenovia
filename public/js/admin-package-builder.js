@@ -40,6 +40,7 @@ document.addEventListener('DOMContentLoaded', () => {
         progress.style.width = `${percent}%`;
         progressLabel.textContent = `${percent}% complete`;
         stepTitle.textContent = `Step ${currentStep} of 4 · ${titles[currentStep - 1]}`;
+        form.dispatchEvent(new CustomEvent('package-builder-step', { detail: { step: currentStep } }));
         if (currentStep === 4) updateReview();
         form.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
