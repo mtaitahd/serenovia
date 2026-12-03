@@ -72,7 +72,7 @@
                     <div class="itinerary-builder-heading"><div><label>ADD YOUR TOUR DAYS</label><small>Set the trip length in Basics. Each day gets its own title and activity notes here.</small></div><button type="button" class="button secondary small" id="add-itinerary-day">＋ Add a day</button></div>
                     <div class="itinerary-map-choice"><label class="checkbox-row"><input type="hidden" name="route_map_enabled" value="0"><input type="checkbox" name="route_map_enabled" value="1" @checked(old('route_map_enabled', $tour->route_map_enabled))><span><b>Need a route map?</b><small>Show an animated journey through pinned itinerary stops. Journey type Mountain uses a walking person; Safari uses a moving car.</small></span></label></div>
                     <div class="itinerary-day-list" id="itinerary-day-list" data-initial-days="{{ json_encode(old('itinerary_days', $tour->itinerary_days ?? [])) }}" data-saved-photos="{{ json_encode(collect($tour->itinerary_days ?? [])->mapWithKeys(fn ($day) => [$day['id'] => $day['images'] ?? []])) }}" data-photo-base="{{ asset('/') }}" data-initial-itinerary="{{ old('itinerary', $tour->itinerary) }}"></div>
-                    <template id="itinerary-day-template"><article class="itinerary-day-card"><header><span data-day-number>DAY 1</span><button type="button" class="text-button" data-remove-itinerary-day>Remove day</button></header><div class="field"><label data-day-title-label>DAY TITLE / LOCATION</label><input data-itinerary-title data-day-field="title" type="text" maxlength="180" placeholder="For example: Serengeti game drive"><small>Name the main destination or activity for this day.</small></div><div class="field"><label data-day-details-label>DAY ACTIVITIES &amp; DESCRIPTION</label><textarea class="tinymce-editor" data-rich-notepad data-notepad="true" data-itinerary-details data-day-field="details" rows="5" placeholder="Describe transfers, activities, scenery and the day's highlights."></textarea><small>Explain what guests do and experience today. Add route, altitude, distance, walking time, meals, habitat and overnight camp where relevant.</small></div>@include('admin.tours.day-media')</article></template>
+                    <template id="itinerary-day-template"><article class="itinerary-day-card"><header><span data-day-number>DAY 1</span><button type="button" class="text-button" data-remove-itinerary-day>Remove day</button></header><div class="field"><label data-day-title-label>DAY TITLE / LOCATION</label><input data-itinerary-title data-day-field="title" type="text" maxlength="180" placeholder="For example: Serengeti game drive"><small>Name the main destination or activity for this day.</small></div><div class="field"><label data-day-details-label>DAY ACTIVITIES &amp; DESCRIPTION</label><textarea data-itinerary-details data-day-field="details" rows="5" placeholder="Describe transfers, activities, scenery and the day's highlights."></textarea><small>Explain what guests do and experience today. Add route, altitude, distance, walking time, meals, habitat and overnight camp where relevant.</small></div>@include('admin.tours.day-media')</article></template>
                     <textarea class="visually-hidden" id="itinerary" name="itinerary" tabindex="-1" aria-hidden="true">{{ old('itinerary', $tour->itinerary) }}</textarea>
                     @if($errors->has('itinerary_days.*'))<small class="field-error">{{ collect($errors->get('itinerary_days.*'))->flatten()->first() }}</small>@endif
                     @error('itinerary')<small class="field-error">{{ $message }}</small>@enderror
@@ -167,7 +167,6 @@ document.addEventListener('DOMContentLoaded', function () {
         base_url: @json($publicBasePath . '/asset/js/tinymce')
     }, @include('admin.partials.tinymce-notepad'));
     let currentStep = Number(form.querySelector('[data-builder-step]:not([hidden])')?.dataset.builderStep || 1);
-    let editorNumber = 0;
     const editorStatus = document.getElementById('overview-editor-status');
 
     function initRichNotepads() {
@@ -179,35 +178,32 @@ document.addEventListener('DOMContentLoaded', function () {
             }
             return;
         }
-        form.querySelectorAll('textarea[data-rich-notepad]').forEach(function (textarea) {
-            if (textarea.dataset.tinymcePending || tinymce.get(textarea.id)) return;
-            if (!textarea.id) textarea.id = 'package-rich-description-' + (++editorNumber);
-            textarea.dataset.tinymcePending = 'true';
-            if (editorStatus && textarea.id === 'description') {
-                editorStatus.textContent = 'Loading the rich-text editor…';
+        const textarea = document.getElementById('description');
+        if (!textarea || textarea.dataset.tinymcePending || tinymce.get('description')) return;
+        textarea.dataset.tinymcePending = 'true';
+        if (editorStatus) {
+            editorStatus.textContent = 'Loading the rich-text editor…';
+            editorStatus.hidden = false;
+        }
+        tinymce.init(Object.assign({}, sharedConfig, {
+            target: textarea,
+            setup: function (editor) {
+                editor.on('input change undo redo', function () {
+                    editor.save();
+                    textarea.dispatchEvent(new Event('input', { bubbles: true }));
+                    textarea.dispatchEvent(new Event('change', { bubbles: true }));
+                });
+                editor.on('init', function () {
+                    delete textarea.dataset.tinymcePending;
+                    if (editorStatus) editorStatus.hidden = true;
+                });
+            }
+        })).catch(function () {
+            delete textarea.dataset.tinymcePending;
+            if (editorStatus) {
+                editorStatus.textContent = 'The rich-text editor could not start. You can still type in this field.';
                 editorStatus.hidden = false;
             }
-            tinymce.init(Object.assign({}, sharedConfig, {
-                target: textarea,
-                setup: function (editor) {
-                    editor.on('input change undo redo', function () {
-                        editor.save();
-                        textarea.dispatchEvent(new Event('input', { bubbles: true }));
-                        textarea.dispatchEvent(new Event('change', { bubbles: true }));
-                    });
-                    editor.on('init', function () {
-                        delete textarea.dataset.tinymcePending;
-                        if (editorStatus && textarea.id === 'description') editorStatus.hidden = true;
-                        editor.fire('ResizeEditor');
-                    });
-                }
-            })).catch(function () {
-                delete textarea.dataset.tinymcePending;
-                if (editorStatus) {
-                    editorStatus.textContent = 'The rich-text editor could not start. You can still type in this field.';
-                    editorStatus.hidden = false;
-                }
-            });
         });
     }
 
@@ -216,13 +212,11 @@ document.addEventListener('DOMContentLoaded', function () {
         initRichNotepads();
     });
     window.addEventListener('package-recovery-ready', function () {
-        form.querySelectorAll('textarea[data-rich-notepad]').forEach(function (textarea) {
-            const editor = window.tinymce?.get(textarea.id);
-            if (editor?.initialized) editor.setContent(textarea.value || '');
-        });
+        const textarea = document.getElementById('description');
+        const editor = window.tinymce?.get('description');
+        if (textarea && editor?.initialized) editor.setContent(textarea.value || '');
         initRichNotepads();
     });
-    new MutationObserver(initRichNotepads).observe(form, { childList: true, subtree: true });
     initRichNotepads();
 });
 </script>
