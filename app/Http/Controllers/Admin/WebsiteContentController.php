@@ -14,9 +14,16 @@ class WebsiteContentController extends Controller
 {
     public function heroImages(): View
     {
+        $heroPages = $this->heroPages();
+        $galleryImages = GalleryImage::orderBy('sort_order')->latest()->get();
+        $selectedHeroGalleryIds = SiteSetting::whereIn('key', array_map(fn ($key) => $key.'_hero_gallery_id', array_keys($heroPages)))
+            ->pluck('value', 'key')
+            ->map(fn ($id) => (int) $id);
+
         return view('admin.website-content.hero-images', [
-            'heroPages' => $this->heroPages(),
-            'galleryImages' => GalleryImage::orderBy('sort_order')->latest()->get(),
+            'heroPages' => $heroPages,
+            'galleryImages' => $galleryImages,
+            'selectedHeroGalleryIds' => $selectedHeroGalleryIds,
         ]);
     }
 
@@ -30,10 +37,14 @@ class WebsiteContentController extends Controller
         $data = $request->validate($rules);
         foreach ($this->heroPages() as $key => $label) {
             $imagePath = null;
+            $galleryImageId = $data['hero_gallery'][$key] ?? null;
+            $savedGalleryImageId = SiteSetting::get($key.'_hero_gallery_id');
             if ($request->hasFile('hero_uploads.'.$key)) {
                 $imagePath = \App\Support\PublicImage::store($request->file('hero_uploads.'.$key), 'site/heroes');
-            } elseif (!empty($data['hero_gallery'][$key])) {
-                $imagePath = \App\Support\PublicImage::copy(GalleryImage::findOrFail($data['hero_gallery'][$key])->path, 'site/heroes');
+                SiteSetting::updateOrCreate(['key' => $key.'_hero_gallery_id'], ['value' => '']);
+            } elseif ($galleryImageId && (string) $galleryImageId !== (string) $savedGalleryImageId) {
+                $imagePath = \App\Support\PublicImage::copy(GalleryImage::findOrFail($galleryImageId)->path, 'site/heroes');
+                SiteSetting::updateOrCreate(['key' => $key.'_hero_gallery_id'], ['value' => (string) $galleryImageId]);
             }
             if ($imagePath) SiteSetting::updateOrCreate(['key' => $key === 'home' ? 'hero_image' : $key.'_hero_image'], ['value' => $imagePath]);
         }
