@@ -158,12 +158,14 @@
 <script src="{{ $publicBasePath }}/js/admin-day-gallery.js?v=4" defer></script>
 <script src="{{ $publicBasePath }}/js/admin-package-recovery.js?v=4" defer></script>
 <script src="{{ $publicBasePath }}/js/admin-package-notepad.js?v=1" defer></script>
-<script src="https://cdn.jsdelivr.net/npm/tinymce@6.8.5/tinymce.min.js"></script>
+<script src="{{ $publicBasePath }}/asset/js/tinymce/tinymce.min.js?v=1"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function () {
     const form = document.querySelector('.package-builder');
     if (!form) return;
-    const sharedConfig = @include('admin.partials.tinymce-notepad');
+    const sharedConfig = Object.assign({
+        base_url: @json($publicBasePath . '/asset/js/tinymce')
+    }, @include('admin.partials.tinymce-notepad'));
     let recoveryReady = false;
     let currentStep = Number(form.querySelector('[data-builder-step]:not([hidden])')?.dataset.builderStep || 1);
     let editorNumber = 0;
