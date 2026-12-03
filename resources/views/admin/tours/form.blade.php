@@ -217,18 +217,12 @@ document.addEventListener('DOMContentLoaded', function () {
         document.head.appendChild(script);
     }
 
-    const assetUrl = @json(asset('asset/js/tinymce/tinymce.min.js'));
     const basePath = @json(rtrim($publicBasePath, '/'));
     loadTinyMceFrom([
-        assetUrl,
-        basePath + '/asset/js/tinymce/tinymce.min.js',
-        basePath + '/public/asset/js/tinymce/tinymce.min.js',
-        '/asset/js/tinymce/tinymce.min.js',
-        '/public/asset/js/tinymce/tinymce.min.js',
-        '/serenova/asset/js/tinymce/tinymce.min.js',
-        '/serenova/public/asset/js/tinymce/tinymce.min.js',
-        '/serenovia/asset/js/tinymce/tinymce.min.js',
-        '/serenovia/public/asset/js/tinymce/tinymce.min.js'
+        basePath + '/js/tinymce/tinymce.min.js',
+        '/js/tinymce/tinymce.min.js',
+        '/serenova/js/tinymce/tinymce.min.js',
+        '/serenovia/js/tinymce/tinymce.min.js'
     ].filter((url, index, all) => url && all.indexOf(url) === index), 0);
 
     form.addEventListener('package-builder-step', function (event) {
