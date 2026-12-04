@@ -299,12 +299,15 @@ document.addEventListener('DOMContentLoaded', () => {
             window.tinymce?.editors.find(editor => editor.getElement() === field)?.remove();
         }));
         itineraryList.replaceChildren();
-        event.detail.forEach(addItineraryDay);
+        event.detail.filter(day => hasItineraryContent(day)).forEach(addItineraryDay);
     });
     form.addEventListener('restore-package-cover', event => { paintPreview(event.detail, 'Selected package cover'); updateReview(); });
-    const initialDays = readInitialItinerary();
-    const initialCount = Math.max(currentDayCount(), initialDays.length, 1);
-    dayCountInput.value = initialCount;
+    function hasItineraryContent(day = {}) {
+        return ['title','details','location','meals','altitude','habitat','overnight_camp','distance','walking_time','latitude','longitude'].some(key => String(day[key] || '').trim() !== '')
+            || ['gallery_ids','transport_gallery_ids','images','uploads'].some(key => Array.isArray(day[key]) && day[key].length > 0);
+    }
+    const initialDays = readInitialItinerary().filter(day => hasItineraryContent(day));
+    const initialCount = initialDays.length;
     for (let index = 0; index < initialCount; index++) addItineraryDay(initialDays[index] || {});
     document.getElementById('add-itinerary-day')?.addEventListener('click', () => {
         const count = itineraryCards().length + 1;
@@ -314,7 +317,19 @@ document.addEventListener('DOMContentLoaded', () => {
         updateReview();
     });
     dayCountInput?.addEventListener('change', syncItineraryDayCount);
-    form.addEventListener('submit', serializeItinerary);
+    form.addEventListener('submit', event => {
+        if (form.querySelector('#status')?.value === 'published') {
+            itineraryCards().filter(card => {
+                const text = [...card.querySelectorAll('[data-day-field]:not([type=file])')].some(field => field.value.trim() !== '');
+                const media = [...card.querySelectorAll('input[type=file]')].some(field => field.files?.length)
+                    || [...card.querySelectorAll('select[name*="gallery_ids"]')].some(field => field.value)
+                    || [...card.querySelectorAll('[data-day-photos] img')].length > 0;
+                return !text && !media;
+            }).forEach(card => card.remove());
+            renumberItineraryDays();
+        }
+        serializeItinerary();
+    });
 
     function syncAccommodationTier(row) {
         const tier = row.querySelector('[data-plan-tier]') || row.querySelector('select[name$="[tier]"]');

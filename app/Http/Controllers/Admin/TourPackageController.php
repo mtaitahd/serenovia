@@ -23,6 +23,7 @@ class TourPackageController extends Controller
     {
         $tour = $request->filled('tour_id') ? TourPackage::findOrFail($request->integer('tour_id')) : new TourPackage();
         $input = $request->except(['_token', 'tour_id', 'image', 'gallery_image_id', 'category_ids', 'accommodation_plan']);
+        if ($request->boolean('itinerary_days_present') && ! array_key_exists('itinerary_days', $input)) $input['itinerary_days'] = [];
         $allowed = ['title','destination_id','starting_point','ending_point','tour_type','duration_days','duration_nights','price_from','currency','max_group_size','summary','description','itinerary','inclusions','exclusions','tour_code','practical_details','package_details','itinerary_days','route_map_enabled','is_featured'];
         $data = array_intersect_key($input, array_flip($allowed));
         if (isset($data['title'])) $data['title'] = Str::limit(trim((string) $data['title']), 180, '');
@@ -223,6 +224,7 @@ class TourPackageController extends Controller
             'itinerary' => ['nullable', 'string', 'max:30000'],
             'route_map_enabled' => ['nullable', 'boolean'],
             'itinerary_days' => ['nullable', 'array', 'max:365'],
+            'itinerary_days_present' => ['nullable', 'boolean'],
             'itinerary_days.*.id' => ['required', 'uuid', 'distinct'],
             'itinerary_days.*.title' => ['nullable', 'string', 'max:180'],
             'itinerary_days.*.details' => ['nullable', 'string', 'max:12000'],
@@ -258,7 +260,14 @@ class TourPackageController extends Controller
             'published_at' => ['nullable', 'date'],
                 ]) + ['is_featured' => $request->boolean('is_featured')];
         $data['route_map_enabled'] = $request->boolean('route_map_enabled');
+        if ($request->boolean('itinerary_days_present') && ! array_key_exists('itinerary_days', $data)) $data['itinerary_days'] = [];
         if (array_key_exists('itinerary_days', $data)) {
+            $data['itinerary_days'] = collect($data['itinerary_days'] ?? [])->filter(function ($day): bool {
+                foreach (['title','details','location','meals','altitude','habitat','overnight_camp','distance','walking_time','latitude','longitude'] as $field) {
+                    if (trim(strip_tags((string) ($day[$field] ?? ''))) !== '') return true;
+                }
+                return ! empty($day['gallery_ids']) || ! empty($day['transport_gallery_ids']) || ! empty($day['uploads']);
+            })->values()->all();
             if (count($data['itinerary_days'] ?? []) > (int)$data['duration_days']) {
                 throw \Illuminate\Validation\ValidationException::withMessages(['itinerary' => 'The number of itinerary days cannot exceed the safari duration.']);
             }
