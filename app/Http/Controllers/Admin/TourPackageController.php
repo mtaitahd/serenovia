@@ -19,6 +19,31 @@ use Illuminate\View\View;
 
 class TourPackageController extends Controller
 {
+    public function autosave(Request $request)
+    {
+        $tour = $request->filled('tour_id') ? TourPackage::findOrFail($request->integer('tour_id')) : new TourPackage();
+        $input = $request->except(['_token', 'tour_id', 'image', 'gallery_image_id', 'category_ids', 'accommodation_plan']);
+        $allowed = ['title','destination_id','starting_point','ending_point','tour_type','duration_days','duration_nights','price_from','currency','max_group_size','summary','description','itinerary','inclusions','exclusions','tour_code','practical_details','package_details','itinerary_days','route_map_enabled','is_featured'];
+        $data = array_intersect_key($input, array_flip($allowed));
+        if (isset($data['title'])) $data['title'] = Str::limit(trim((string) $data['title']), 180, '');
+        if (isset($data['tour_type'])) $data['tour_type'] = Str::limit((string) $data['tour_type'], 60, '');
+        if (isset($data['currency'])) $data['currency'] = strtoupper(substr((string) $data['currency'], 0, 3));
+        foreach (['destination_id','duration_days','duration_nights','max_group_size'] as $field) {
+            if (isset($data[$field]) && $data[$field] !== '') $data[$field] = max($field === 'destination_id' ? 1 : 0, (int) $data[$field]);
+            elseif (array_key_exists($field, $data)) $data[$field] = null;
+        }
+        $data['title'] = $data['title'] ?? trim((string) $tour->title) ?: 'Untitled safari package';
+        $data['tour_type'] = $data['tour_type'] ?: 'safari';
+        $data['duration_days'] = $data['duration_days'] ?: 1;
+        $data['duration_nights'] = $data['duration_nights'] ?? 0;
+        $data['currency'] = $data['currency'] ?: 'USD';
+        if (! $tour->exists || $tour->status === 'draft') $data['status'] = 'draft';
+        if (! $tour->exists) $data['slug'] = 'draft-'.Str::lower(Str::random(12));
+        $tour->fill($data);
+        $tour->save();
+        return response()->json(['ok' => true, 'id' => $tour->id, 'edit_url' => route('admin.tours.edit', $tour), 'message' => 'Draft saved automatically.']);
+    }
+
     public function index(Request $request): View
     {
         $query = TourPackage::with(['destination', 'categories'])->latest();

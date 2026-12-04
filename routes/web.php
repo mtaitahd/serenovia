@@ -59,6 +59,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/', fn () => redirect()->route('admin.dashboard'));
         Route::get('/dashboard', AdminDashboardController::class)->name('dashboard');
         Route::resource('/tours', AdminTourPackageController::class)->except(['show']);
+        Route::post('/tours/autosave', [AdminTourPackageController::class, 'autosave'])->name('tours.autosave');
         Route::prefix('package-generator')->name('generator.')->controller(\App\Http\Controllers\Admin\TourGeneratorController::class)->group(function () {
             Route::get('/', 'index')->name('index');
             Route::get('/imports', 'index')->name('imports');

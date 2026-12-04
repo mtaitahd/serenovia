@@ -83,7 +83,7 @@
         <div class="admin-page">
             @if (session('success')) <div class="notice success">{{ session('success') }}</div> @endif
             @if (session('error')) <div class="notice error">{{ session('error') }}</div> @endif
-            @if ($errors->any()) <div class="notice error">Please check the highlighted fields and try again.</div> @endif
+            @if ($errors->any() && !request()->routeIs('admin.tours.create', 'admin.tours.edit')) <div class="notice error">Please check the highlighted fields and try again.</div> @endif
             @yield('content')
         </div>
     </main>

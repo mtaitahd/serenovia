@@ -150,6 +150,32 @@
 <link rel="stylesheet" href="{{ $publicBasePath }}/css/admin-package-notepad.css?v=2">
 @endpush
 @push('scripts')
+<style>
+.package-builder .server-invalid{border-color:#c62828!important;box-shadow:0 0 0 3px #c6282826!important;background:#fffafa!important}.package-builder .field-error{display:block;color:#b42318;font-weight:600;margin-top:.35rem}
+.package-alert-dialog{position:fixed;inset:0;margin:auto;border:0;border-radius:16px;padding:2rem;max-width:min(440px,calc(100vw - 32px));text-align:center;box-shadow:0 24px 90px #10182855}.package-alert-dialog::backdrop{background:#10182880}.package-alert-dialog h2{margin:.6rem 0;font-size:1.25rem}.package-alert-dialog p{color:#596579;line-height:1.55}.package-alert-icon{margin:auto;border:3px solid #dc3545;color:#dc3545;border-radius:50%;width:48px;height:48px;font-size:30px;font-weight:700;line-height:42px}
+</style>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+ const f=document.querySelector('.package-builder'); if(!f)return;
+ const status=f.querySelector('[data-recovery-status]'); const token=f.querySelector('[name=_token]')?.value;
+ let timer, busy=false, queued=false, changed=false, last='';
+ const snapshot=()=>{window.tinymce?.triggerSave();return [...new FormData(f)].filter(([k,v])=>!['_token','_method','image'].includes(k)&&!(v instanceof File)).map(([k,v])=>[k,v]).toString()};
+ async function save(){ if(busy||!changed)return; const sig=snapshot(); if(sig===last)return; busy=true;
+  try{const data=new FormData(f);data.delete('_method');data.delete('image');data.delete('gallery_image_id');data.delete('category_ids[]');data.set('_token',token);const response=await fetch(@json(route('admin.tours.autosave')),{method:'POST',body:data,headers:{'X-Requested-With':'XMLHttpRequest','Accept':'application/json'}});if(!response.ok)throw new Error('save failed');const result=await response.json();
+   if(!f.querySelector('[name=tour_id]')){const id=document.createElement('input');id.type='hidden';id.name='tour_id';id.value=result.id;f.append(id);f.action=result.edit_url;const method=document.createElement('input');method.type='hidden';method.name='_method';method.value='PUT';f.append(method);}
+   last=sig; if(status)status.textContent='Saved automatically as a draft. Continue editing; use Save package when ready to finish.';
+  }catch(e){if(status)status.textContent='Automatic save could not reach the server. Keep this page open; your browser recovery is still active.';}finally{busy=false;if(queued){queued=false;save();}}
+ }
+ f.addEventListener('input',()=>{changed=true;queued=true;clearTimeout(timer);timer=setTimeout(save,900)},true);
+ f.addEventListener('change',()=>{changed=true;queued=true;clearTimeout(timer);timer=setTimeout(save,300)},true);
+ f.addEventListener('submit',()=>clearTimeout(timer),true);
+ // Reveal the actual invalid field and mark it, instead of showing an unexplained banner.
+ f.querySelectorAll('.field-error').forEach(error=>{const field=error.closest('.field')?.querySelector('input:not([type=hidden]),select,textarea');if(field){field.classList.add('server-invalid');field.setAttribute('aria-invalid','true');}});
+ f.addEventListener('input',e=>{if(e.target.matches('.server-invalid')){e.target.classList.remove('server-invalid');e.target.removeAttribute('aria-invalid');}},true);
+ f.addEventListener('invalid',e=>{const el=e.target;if(!el.matches('input,select,textarea'))return;el.classList.add('server-invalid');const label=el.labels?.[0]?.textContent?.trim()||el.name;const dialog=document.createElement('dialog');dialog.className='package-alert-dialog';dialog.innerHTML='<div class="package-alert-icon">!</div><h2>Required information is missing</h2><p></p><button type="button" class="button">Go to field</button>';dialog.querySelector('p').textContent=(label?label+': ':'')+(el.validationMessage||'Please complete this field.');document.body.append(dialog);dialog.querySelector('button').onclick=()=>dialog.close();dialog.addEventListener('close',()=>dialog.remove(),{once:true});dialog.showModal();},true);
+ const errors=[...f.querySelectorAll('.field-error')]; if(errors.length){const dialog=document.createElement('dialog');dialog.className='package-alert-dialog';dialog.innerHTML='<div class="package-alert-icon">!</div><h2>Please review the highlighted fields</h2><p>Required information is missing or invalid. The affected fields are marked in red.</p><button type="button" class="button">Review fields</button>';document.body.append(dialog);dialog.querySelector('button').onclick=()=>dialog.close();dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()});dialog.showModal();}
+});
+</script>
 <dialog class="route-location-dialog" id="route-location-dialog" aria-label="Choose itinerary location"><div class="route-location-heading"><div><h2>Pin this day’s location</h2><p>Move the map and click the destination. You can also enter coordinates in the day form.</p></div><button type="button" class="button secondary small" data-close-route-map>Close</button></div><div id="admin-day-location-map"></div><p data-route-map-status aria-live="polite">Click a place to select it.</p><button type="button" class="button" data-save-route-pin disabled>Use this location</button></dialog>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="" defer></script>
 <script src="{{ $publicBasePath }}/js/admin-itinerary-media.js?v=6" defer></script>
