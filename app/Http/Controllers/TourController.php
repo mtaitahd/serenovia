@@ -78,10 +78,14 @@ class TourController extends Controller
         ]);
     }
 
-    public function show(string $slug): View|RedirectResponse
+    public function show(TourPackage|string $slug): View|RedirectResponse
     {
-        $tour = TourPackage::publiclyVisible()->where('slug', $slug)->first();
-        if (! $tour) {
+        if ($slug instanceof TourPackage) {
+            $tour = TourPackage::publiclyVisible()->whereKey($slug->id)->first();
+        } else {
+            $tour = TourPackage::publiclyVisible()->where('slug', $slug)->first();
+        }
+        if (! $tour && is_string($slug)) {
             $tour = TourPackage::publiclyVisible()->get()->first(
                 fn (TourPackage $candidate) => in_array($slug, $candidate->package_details['legacy_slugs'] ?? [], true)
             );
