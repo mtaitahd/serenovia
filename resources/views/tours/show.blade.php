@@ -20,7 +20,7 @@
         $activeTab = is_string($requestedTab) && isset($tabs[$requestedTab]) ? $requestedTab : 'overview';
         $tabUrl = fn ($tab) => (isset($previewBaseUrl)
             ? $previewBaseUrl.'?'.http_build_query(['frame' => 1, 'section' => $tab])
-            : route('tours.show', ['tour' => $tour->slug] + ($tab === 'overview' ? [] : ['section' => $tab]))).'#tour-sections';
+            : route('tours.show', ['slug' => $tour->slug] + ($tab === 'overview' ? [] : ['section' => $tab]))).'#tour-sections';
         $enquiryUrl = route('contact', ['tour' => $tour->id]);
         $whatsapp = preg_replace('/\D+/', '', $siteSettings['whatsapp'] ?? '');
     @endphp
@@ -42,7 +42,7 @@
     <section class="safari-layout detail-layout">
         <article class="safari-story">
             @if(isset($itineraryOptions) && $itineraryOptions->isNotEmpty())
-                <section class="safari-section"><h2>Itinerary options</h2><div class="safari-tags">@foreach($itineraryOptions as $option)<a class="text-link" href="{{ route('tours.show', ['tour' => $option->slug, 'section' => 'itinerary']) }}">{{ $option->duration_days }} days · {{ $option->title }}</a>@endforeach</div></section>
+                <section class="safari-section"><h2>Itinerary options</h2><div class="safari-tags">@foreach($itineraryOptions as $option)<a class="text-link" href="{{ route('tours.show', ['slug' => $option->slug, 'section' => 'itinerary']) }}">{{ $option->duration_days }} days · {{ $option->title }}</a>@endforeach</div></section>
             @endif
             <div data-tour-panel="overview" @if($activeTab !== 'overview') hidden @endif>
             <section class="safari-section" id="overview"><span class="eyebrow">THE EXPERIENCE</span><h2>Overview</h2>@if($tour->categories->isNotEmpty())<div class="safari-tags">@foreach($tour->categories as $category)<span>{{ $category->name }}</span>@endforeach</div>@endif
