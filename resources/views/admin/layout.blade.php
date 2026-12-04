@@ -14,7 +14,7 @@
     <link rel="stylesheet" href="{{ $publicBasePath }}/css/admin.css">
     <link rel="stylesheet" href="{{ $publicBasePath }}/css/admin-sidebar.css?v=2">
     <link rel="stylesheet" href="{{ $publicBasePath }}/css/admin-components.css">
-    <link rel="stylesheet" href="{{ $publicBasePath }}/css/admin-brand.css?v=2">
+    <link rel="stylesheet" href="{{ $publicBasePath }}/css/admin-brand.css?v=3">
 <link rel="stylesheet" href="{{ $publicBasePath }}/css/admin-package-builder.css?v=6">
     <link rel="stylesheet" href="{{ $publicBasePath }}/css/admin-gallery.css?v=2">
     <link rel="stylesheet" href="{{ $publicBasePath }}/css/admin-popups.css?v=2">
@@ -71,7 +71,7 @@
         <div class="admin-user-card">
             <span class="user-avatar">{{ strtoupper(substr(auth()->user()->name, 0, 1)) }}</span>
             <span class="user-info"><b>{{ auth()->user()->name }}</b><small>Administrator</small></span>
-            <div class="user-card-actions"><a href="{{ route('admin.profile.edit') }}"><x-admin.icon name="profile" /> Manage profile</a><form method="POST" action="{{ route('admin.logout') }}">@csrf<button aria-label="Log out" title="Log out">Log out</button></form></div>
+            <form method="POST" action="{{ route('admin.logout') }}">@csrf<button class="admin-logout-button" type="submit" aria-label="Log out" title="Log out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg><span>Log out</span></button></form>
         </div>
     </aside>
     <main class="admin-main">

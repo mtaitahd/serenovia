@@ -94,3 +94,11 @@
 .admin-sidebar.sidebar-collapsed .admin-user-card{justify-content:center;padding:10px 0}
 body.admin-sidebar-collapsed .admin-main{margin-left:68px}
 @media(max-width:760px){.admin-sidebar.sidebar-collapsed{width:68px}.admin-sidebar.sidebar-expanded{width:260px}}.user-card-actions>a{display:flex;align-items:center;gap:5px}.user-card-actions>a .nav-icon{width:13px;height:13px}
+
+/* Sidebar account footer: keep only a clear, upright logout button. */
+.admin-user-card form{margin:0}
+.admin-user-card form .admin-logout-button{display:flex;align-items:center;justify-content:center;gap:6px;padding:7px 9px;border:1px solid #e3e8e1;border-radius:7px;background:#f7f8f5;color:var(--green);font:600 9px var(--sans);white-space:nowrap;cursor:pointer;transform:none}
+.admin-user-card form .admin-logout-button:hover{background:#edf3ec;border-color:#cbd8ca}
+.admin-logout-button svg{width:15px;height:15px;flex:0 0 15px}
+.admin-sidebar.sidebar-collapsed .admin-user-card form{display:none}
+@media(max-width:760px){.admin-sidebar .admin-user-card form{display:none}.admin-sidebar.sidebar-expanded .admin-user-card form{display:block}}
