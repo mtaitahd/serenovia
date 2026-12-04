@@ -31,37 +31,6 @@
             @endif
         </section>
     </div>
-    <div class="admin-columns">
-        <section class="panel">
-            <div class="panel-heading"><h2>Recent trip enquiries</h2><a href="{{ route('admin.inquiries.index') }}">VIEW ALL</a></div>
-            @if ($inquiries->isEmpty())
-                <div class="empty-state"><strong>Your inbox is ready.</strong>New trip enquiries from the website will appear here.</div>
-            @else
-                <table class="data-table"><thead><tr><th>TRAVELLER</th><th>INTERESTED IN</th><th>STATUS</th></tr></thead><tbody>
-                    @foreach ($inquiries as $inquiry)
-                        <tr><td><a class="table-title" href="{{ route('admin.inquiries.show', $inquiry) }}">{{ $inquiry->name }}</a><span class="table-sub">{{ $inquiry->created_at->format('M j, Y') }}</span></td><td>{{ $inquiry->tour?->title ?? 'Custom journey' }}</td><td><span class="status-pill {{ $inquiry->status }}">{{ $inquiry->status }}</span></td></tr>
-                    @endforeach
-                </tbody></table>
-            @endif
-        </section>
-        <section class="panel">
-            <div class="panel-heading"><h2>Recently updated tours</h2><a href="{{ route('admin.tours.index') }}">MANAGE</a></div>
-            @if ($latest_tours->isEmpty())
-                <div class="empty-state"><strong>Start with a journey.</strong>Add your first safari package to build your catalogue.</div>
-            @else
-                <table class="data-table"><thead><tr><th>PACKAGE</th><th>STATUS</th></tr></thead><tbody>
-                    @foreach ($latest_tours as $tour)
-                        <tr><td><a class="table-title" href="{{ route('admin.tours.edit', $tour) }}">{{ $tour->title }}</a><span class="table-sub">{{ $tour->duration_days }} days · {{ $tour->destination?->name ?? 'Destination not set' }}</span></td><td><span class="status-pill {{ $tour->status }}">{{ $tour->status }}</span></td></tr>
-                    @endforeach
-                </tbody></table>
-            @endif
-        </section>
-    </div>
-    <section class="quick-links">
-        <a href="{{ route('admin.articles.create') }}"><x-admin.icon name="journal" /><b>Write a journal story</b><small>Share travel ideas and local perspective</small></a>
-        <a href="{{ route('admin.gallery.index') }}"><x-admin.icon name="gallery" /><b>Build your gallery</b><small>Add and organize safari photography</small></a>
-        <a href="{{ route('admin.settings.edit') }}"><x-admin.icon name="settings" /><b>Update website details</b><small>Keep your contact information current</small></a>
-    </section>
     <script id="dashboard-chart-data" type="application/json">@json(['months' => $inquiryTrend, 'destinations' => $toursByDestination])</script>
     @push('scripts')<script src="{{ preg_replace('#/public$#', '', rtrim(request()->getBasePath(), '/')) }}/js/admin-dashboard.js?v=1" defer></script>@endpush
 @endsection

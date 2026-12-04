@@ -44,8 +44,6 @@ class DashboardController extends Controller
                 'gallery' => GalleryImage::count(),
                 'new_inquiries' => Inquiry::where('status', 'new')->count(),
             ],
-            'inquiries' => Inquiry::with('tour')->latest()->take(6)->get(),
-            'latest_tours' => TourPackage::latest()->take(5)->get(),
             'inquiryTrend' => $months,
             'toursByDestination' => $topDestinations->values(),
         ]);
