@@ -6,7 +6,7 @@
         $greeting = $hour < 12 ? 'Good morning' : ($hour < 17 ? 'Good afternoon' : 'Good evening');
     @endphp
     <div class="page-heading">
-        <div><span class="eyebrow">YOUR WORKSPACE</span><h1>{{ $greeting }}, {{ auth()->user()->name }}.</h1><p>Here is what is happening across your Serenovia website.</p></div>
+        <div class="dashboard-welcome"><span class="dashboard-welcome-icon" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22a12 12 0 1 1 24 0v3H4z"/><path d="m16 17 6-6M8 22h.01M24 22h.01M16 22h.01"/></svg></span><div><span class="eyebrow">YOUR WORKSPACE</span><h1>{{ $greeting }}, {{ auth()->user()->name }}.</h1><p>Here is what is happening across your Serenovia website.</p></div></div>
         <a class="button" data-admin-popup href="{{ route('admin.tours.create') }}">＋ Add safari package</a>
     </div>
     <div class="stats-grid dashboard-stats">

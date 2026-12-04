@@ -1,10 +1,30 @@
 (() => {
     const sidebar = document.querySelector('.admin-sidebar');
+    if (!sidebar) return;
+
+    const menuButton = document.querySelector('[data-admin-menu-toggle]');
     const toggles = [...document.querySelectorAll('[data-sidebar-toggle]')];
-    if (!sidebar || toggles.length === 0) return;
+    const isMobile = () => window.matchMedia('(max-width: 760px)').matches;
+    const setMenuExpanded = (expanded) => menuButton?.setAttribute('aria-expanded', String(expanded));
+
+    if (menuButton) {
+        menuButton.addEventListener('click', () => {
+            if (isMobile()) {
+                sidebar.classList.remove('sidebar-collapsed');
+                document.body.classList.remove('admin-sidebar-collapsed');
+                const expanded = !sidebar.classList.contains('sidebar-expanded');
+                sidebar.classList.toggle('sidebar-expanded', expanded);
+                setMenuExpanded(expanded);
+                return;
+            }
+            const collapsed = !sidebar.classList.contains('sidebar-collapsed');
+            sidebar.classList.toggle('sidebar-collapsed', collapsed);
+            document.body.classList.toggle('admin-sidebar-collapsed', collapsed);
+            setMenuExpanded(!collapsed);
+        });
+    }
 
     const storageKey = 'serenovia-admin-sidebar-group';
-    const isMobile = () => window.matchMedia('(max-width: 760px)').matches;
     let savedGroup = '';
     try { savedGroup = localStorage.getItem(storageKey) || ''; } catch (_) {}
 
@@ -28,11 +48,19 @@
             toggles.forEach(other => setOpen(other, false));
             if (open) setOpen(toggle, true);
             setOpen(toggle, open, true);
-            sidebar.classList.toggle('sidebar-expanded', isMobile() && open);
+            if (isMobile()) {
+                sidebar.classList.toggle('sidebar-expanded', open);
+                setMenuExpanded(open);
+            } else if (open && sidebar.classList.contains('sidebar-collapsed')) {
+                sidebar.classList.remove('sidebar-collapsed');
+                document.body.classList.remove('admin-sidebar-collapsed');
+                setMenuExpanded(true);
+            }
         });
     });
 
     if (isMobile() && toggles.some(toggle => toggle.getAttribute('aria-expanded') === 'true')) {
         sidebar.classList.add('sidebar-expanded');
+        setMenuExpanded(true);
     }
 })();
