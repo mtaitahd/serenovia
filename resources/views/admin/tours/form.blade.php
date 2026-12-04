@@ -162,10 +162,10 @@ document.addEventListener('DOMContentLoaded',()=>{
  let timer, busy=false, queued=false, changed=false, last='';
  const snapshot=()=>{window.tinymce?.triggerSave();return [...new FormData(f)].filter(([k,v])=>!['_token','_method','image'].includes(k)&&!(v instanceof File)).map(([k,v])=>[k,v]).toString()};
  async function save(){ if(busy||!changed)return; const sig=snapshot(); if(sig===last)return; busy=true;
-  try{const data=new FormData(f);data.delete('_method');data.delete('image');data.delete('gallery_image_id');data.delete('category_ids[]');data.set('_token',token);const response=await fetch(@json(route('admin.tours.autosave')),{method:'POST',body:data,headers:{'X-Requested-With':'XMLHttpRequest','Accept':'application/json'}});if(!response.ok)throw new Error('save failed');const result=await response.json();
+  try{const data=new FormData(f);data.delete('_method');data.delete('image');data.delete('gallery_image_id');data.delete('category_ids[]');data.set('_token',token);const response=await fetch(@json(route('admin.tours.autosave')),{method:'POST',body:data,headers:{'X-Requested-With':'XMLHttpRequest','Accept':'application/json'}});const result=await response.json();if(!response.ok)throw new Error(result.message||'Automatic save failed.');
    if(!f.querySelector('[name=tour_id]')){const id=document.createElement('input');id.type='hidden';id.name='tour_id';id.value=result.id;f.append(id);f.action=result.update_url;const method=document.createElement('input');method.type='hidden';method.name='_method';method.value='PUT';f.append(method);}
    last=sig; if(status)status.textContent='Saved automatically as a draft. Continue editing; use Save package when ready to finish.';
-  }catch(e){if(status)status.textContent='Automatic save could not reach the server. Keep this page open; your browser recovery is still active.';}finally{busy=false;if(queued){queued=false;save();}}
+  }catch(e){if(status)status.textContent=e.message||'Automatic save could not reach the server. Keep this page open; your browser recovery is still active.';}finally{busy=false;if(queued){queued=false;save();}}
  }
  f.addEventListener('input',()=>{changed=true;queued=true;clearTimeout(timer);timer=setTimeout(save,900)},true);
  f.addEventListener('change',()=>{changed=true;queued=true;clearTimeout(timer);timer=setTimeout(save,300)},true);

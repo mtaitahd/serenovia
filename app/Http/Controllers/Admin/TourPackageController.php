@@ -38,6 +38,9 @@ class TourPackageController extends Controller
         $data['duration_days'] = $data['duration_days'] ?: 1;
         $data['duration_nights'] = $data['duration_nights'] ?? 0;
         $data['currency'] = $data['currency'] ?: 'USD';
+        if (! $tour->exists && ($duplicate = $this->duplicatePackage($data))) {
+            return response()->json(['ok' => false, 'message' => 'A package with this title, destination, type and duration already exists.', 'existing_id' => $duplicate->id], 409);
+        }
         if (! $tour->exists || $tour->status === 'draft') $data['status'] = 'draft';
         if (! $tour->exists) $data['slug'] = 'draft-'.Str::lower(Str::random(12));
         $tour->fill($data);
@@ -59,6 +62,37 @@ class TourPackageController extends Controller
             'endingPoints' => $this->routePoints('ending_points', ['Moshi', 'Arusha', 'Zanzibar']),
             'categories' => TourCategory::orderBy('sort_order')->orderBy('name')->get(),
         ]);
+    }
+
+    public function duplicates(): View
+    {
+        $groups = TourPackage::with('destination')->orderBy('id')->get()
+            ->groupBy(fn (TourPackage $tour) => $this->duplicateIdentity($tour))
+            ->filter(fn ($items) => $items->count() > 1)
+            ->map(function ($items) {
+                $keep = $items->firstWhere('status', 'published') ?? $items->first();
+                return ['items' => $items->values(), 'keep_id' => $keep->id];
+            })->values();
+
+        return view('admin.tours.duplicates', compact('groups'));
+    }
+
+    public function destroyDuplicate(Request $request, TourPackage $tour): RedirectResponse
+    {
+        $identity = $this->duplicateIdentity($tour);
+        $matching = TourPackage::query()->get()->filter(fn (TourPackage $item) => $this->duplicateIdentity($item) === $identity);
+        abort_unless($matching->count() > 1, 404);
+        if ($tour->status === 'published' && ! $request->boolean('confirm_published')) {
+            return back()->with('error', 'Confirm that you want to remove this published duplicate and its public URL.');
+        }
+
+        $imagePath = $tour->image_path;
+        $tour->delete();
+        if ($imagePath && ! TourPackage::where('image_path', $imagePath)->exists() && ! GalleryImage::where('path', $imagePath)->exists()) {
+            PublicImage::delete($imagePath);
+        }
+
+        return redirect()->route('admin.tours.duplicates')->with('success', 'Duplicate package deleted.');
     }
 
     public function create(Request $request): View
@@ -85,6 +119,9 @@ class TourPackageController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $data = $this->validated($request);
+        if ($duplicate = $this->duplicatePackage($data)) {
+            throw \Illuminate\Validation\ValidationException::withMessages(['title' => 'A package with the same title, destination, type and duration already exists. Open the existing package and edit it instead.']);
+        }
         $image = $data['image'] ?? null;
         $galleryImageId = $data['gallery_image_id'] ?? null;
         unset($data['image'], $data['gallery_image_id'], $data['category_ids'], $data['accommodation_plan']);
@@ -137,6 +174,9 @@ class TourPackageController extends Controller
     public function update(Request $request, TourPackage $tour): RedirectResponse
     {
         $data = $this->validated($request, $tour);
+        if ($duplicate = $this->duplicatePackage($data, $tour->id)) {
+            throw \Illuminate\Validation\ValidationException::withMessages(['title' => 'Another package already uses this title, destination, type and duration.']);
+        }
         if ($tour->status === 'published' && !empty($data['slug']) && \Illuminate\Support\Str::slug($data['slug']) !== $tour->slug) {
             throw \Illuminate\Validation\ValidationException::withMessages(['slug' => 'Keep the published page address unchanged to protect existing links.']);
         }
@@ -330,6 +370,36 @@ class TourPackageController extends Controller
         }
 
         return $candidate;
+    }
+
+    private function duplicatePackage(array $data, ?int $ignoreId = null): ?TourPackage
+    {
+        $title = trim((string) ($data['title'] ?? ''));
+        if ($title === '' || mb_strtolower($title) === 'untitled safari package') return null;
+
+        return TourPackage::query()
+            ->whereRaw('LOWER(title) = ?', [mb_strtolower($title)])
+            ->where('tour_type', $data['tour_type'] ?? 'safari')
+            ->where('duration_days', (int) ($data['duration_days'] ?? 1))
+            ->where('duration_nights', (int) ($data['duration_nights'] ?? 0))
+            ->when(array_key_exists('destination_id', $data), function ($query) use ($data) {
+                $data['destination_id'] === null
+                    ? $query->whereNull('destination_id')
+                    : $query->where('destination_id', $data['destination_id']);
+            })
+            ->when($ignoreId, fn ($query) => $query->where('id', '<>', $ignoreId))
+            ->first();
+    }
+
+    private function duplicateIdentity(TourPackage $tour): string
+    {
+        return implode('|', [
+            Str::slug(mb_strtolower(trim($tour->title))),
+            $tour->destination_id ?? 'none',
+            mb_strtolower(trim((string) $tour->tour_type)),
+            (int) $tour->duration_days,
+            (int) $tour->duration_nights,
+        ]);
     }
 
     private function routePoints(string $key, array $fallback, ?string $current = null): array

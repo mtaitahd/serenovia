@@ -224,6 +224,14 @@ final class PackageGenerator
                 unset($day);
                 $source = $this->completeTourSource($candidate);
                 $title = ($source['tour_title'] ?? '') ?: Str::limit(count($days).'-Day '.$destination->name.' '.Str::headline($candidate[0]['tour_type']), 180, '');
+                $duplicate = TourPackage::query()
+                    ->whereRaw('LOWER(title) = ?', [mb_strtolower(trim($title))])
+                    ->where('destination_id', $destination->id)
+                    ->where('tour_type', $candidate[0]['tour_type'])
+                    ->where('duration_days', count($days))
+                    ->where('duration_nights', count(array_filter(array_column($candidate, 'overnight_location_id'))))
+                    ->exists();
+                if ($duplicate) return false;
                 $overview = trim(implode("\n\n", array_filter([$source['overview'] ?? '', $source['highlights'] ?? ''])));
                 $tour = TourPackage::create([
                     'title' => $title, 'slug' => Str::limit(Str::slug($title), 142, '').'-'.Str::uuid(),
