@@ -7,6 +7,7 @@ use App\Models\TourCategory;
 use App\Models\Country;
 use App\Models\Destination;
 use Illuminate\Http\Request;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 
 class TourController extends Controller
@@ -77,9 +78,16 @@ class TourController extends Controller
         ]);
     }
 
-    public function show(TourPackage $tour): View
+    public function show(string $slug): View|RedirectResponse
     {
-        abort_unless(TourPackage::publiclyVisible()->whereKey($tour->id)->exists(), 404);
+        $tour = TourPackage::publiclyVisible()->where('slug', $slug)->first();
+        if (! $tour) {
+            $tour = TourPackage::publiclyVisible()->get()->first(
+                fn (TourPackage $candidate) => in_array($slug, $candidate->package_details['legacy_slugs'] ?? [], true)
+            );
+            if ($tour) return redirect()->route('tours.show', $tour->slug, 301);
+        }
+        abort_unless($tour, 404);
 
         return $this->details($tour);
     }

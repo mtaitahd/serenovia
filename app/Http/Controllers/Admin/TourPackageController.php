@@ -180,10 +180,21 @@ class TourPackageController extends Controller
         if ($duplicate = $this->duplicatePackage($data, $tour->id)) {
             throw \Illuminate\Validation\ValidationException::withMessages(['title' => 'Another package already uses this title, destination, type and duration.']);
         }
-        if ($tour->status === 'published' && !empty($data['slug']) && \Illuminate\Support\Str::slug($data['slug']) !== $tour->slug) {
+        $repairPublishedDraftSlug = $tour->status === 'published' && Str::startsWith($tour->slug, 'draft-');
+        $publishingAutosavedDraft = $tour->status === 'draft' && ($data['status'] ?? null) === 'published' && Str::startsWith($tour->slug, 'draft-');
+        if ($tour->status === 'published' && ! $repairPublishedDraftSlug && !empty($data['slug']) && \Illuminate\Support\Str::slug($data['slug']) !== $tour->slug) {
             throw \Illuminate\Validation\ValidationException::withMessages(['slug' => 'Keep the published page address unchanged to protect existing links.']);
         }
-        if ($tour->status === 'published' || (blank($data['slug'] ?? null) && filled($tour->slug))) $data['slug'] = $tour->slug;
+        if ($repairPublishedDraftSlug) {
+            $details = array_merge($tour->package_details ?? [], $data['package_details'] ?? []);
+            $details['legacy_slugs'] = array_values(array_unique([...(array) ($details['legacy_slugs'] ?? []), $tour->slug]));
+            $data['package_details'] = $details;
+            $data['slug'] = '';
+        } elseif ($publishingAutosavedDraft) {
+            $data['slug'] = '';
+        } elseif ($tour->status === 'published' || (blank($data['slug'] ?? null) && filled($tour->slug))) {
+            $data['slug'] = $tour->slug;
+        }
         $image = $data['image'] ?? null;
         $galleryImageId = $data['gallery_image_id'] ?? null;
         unset($data['image'], $data['gallery_image_id'], $data['category_ids'], $data['accommodation_plan']);

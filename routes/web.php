@@ -38,7 +38,7 @@ Route::get('/about-us', [\App\Http\Controllers\TravelPageController::class, 'abo
 Route::get('/responsible-travel', [\App\Http\Controllers\TravelPageController::class, 'responsible'])->name('responsible');
 Route::get('/travel-guide', [\App\Http\Controllers\TravelPageController::class, 'guide'])->name('travel-guide');
 Route::get('/safaris', [TourController::class, 'index'])->name('tours.index');
-Route::get('/safaris/{tour:slug}', [TourController::class, 'show'])->name('tours.show');
+Route::get('/safaris/{slug}', [TourController::class, 'show'])->name('tours.show');
 Route::get('/accommodations', [HomeController::class, 'accommodations'])->name('accommodations.index');
 Route::get('/destinations', [DestinationController::class, 'index'])->name('destinations.index');
 Route::get('/destinations/{destination:slug}', [DestinationController::class, 'show'])->name('destinations.show');
