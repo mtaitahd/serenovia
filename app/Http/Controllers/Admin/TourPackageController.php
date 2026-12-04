@@ -22,6 +22,9 @@ class TourPackageController extends Controller
     public function autosave(Request $request)
     {
         $tour = $request->filled('tour_id') ? TourPackage::findOrFail($request->integer('tour_id')) : new TourPackage();
+        if ($tour->exists && $tour->status === 'published') {
+            return response()->json(['ok' => true, 'local_only' => true, 'id' => $tour->id, 'message' => 'Published packages are backed up locally until Save package is submitted.']);
+        }
         $input = $request->except(['_token', 'tour_id', 'image', 'gallery_image_id', 'category_ids', 'accommodation_plan']);
         if ($request->boolean('itinerary_days_present') && ! array_key_exists('itinerary_days', $input)) $input['itinerary_days'] = [];
         $allowed = ['title','destination_id','starting_point','ending_point','tour_type','duration_days','duration_nights','price_from','currency','max_group_size','summary','description','itinerary','inclusions','exclusions','tour_code','practical_details','package_details','itinerary_days','route_map_enabled','is_featured'];
@@ -180,7 +183,7 @@ class TourPackageController extends Controller
         if ($tour->status === 'published' && !empty($data['slug']) && \Illuminate\Support\Str::slug($data['slug']) !== $tour->slug) {
             throw \Illuminate\Validation\ValidationException::withMessages(['slug' => 'Keep the published page address unchanged to protect existing links.']);
         }
-        if ($tour->status === 'published') $data['slug'] = $tour->slug;
+        if ($tour->status === 'published' || (blank($data['slug'] ?? null) && filled($tour->slug))) $data['slug'] = $tour->slug;
         $image = $data['image'] ?? null;
         $galleryImageId = $data['gallery_image_id'] ?? null;
         unset($data['image'], $data['gallery_image_id'], $data['category_ids'], $data['accommodation_plan']);
@@ -192,14 +195,17 @@ class TourPackageController extends Controller
             $data['image_path'] = PublicImage::store($image, 'tours');
         } elseif ($galleryImageId) {
             $galleryImage = GalleryImage::findOrFail($galleryImageId);
-            $data['image_path'] = PublicImage::copy($galleryImage->path, 'tours');
+            if ($galleryImage->path !== $tour->image_path) {
+                $data['image_path'] = PublicImage::copy($galleryImage->path, 'tours');
+            }
         }
         DB::transaction(function () use ($tour, $data, $request): void {
             $tour->update($data);
             $this->syncPackageOptions($request, $tour);
         });
         if (isset($data['image_path']) && $previousImage !== $data['image_path']
-            && ! GalleryImage::where('path', $previousImage)->exists()) {
+            && ! GalleryImage::where('path', $previousImage)->exists()
+            && ! TourPackage::where('image_path', $previousImage)->exists()) {
             PublicImage::delete($previousImage);
         }
 
