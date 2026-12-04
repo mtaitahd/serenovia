@@ -41,3 +41,8 @@
 .quick-links>a>.nav-icon{grid-row:span 2;width:27px;height:27px;align-self:center;color:var(--clay);stroke-width:1.8}
 .admin-columns>.panel .panel-heading a{color:var(--clay)}
 @media(max-width:760px){.quick-links>a{min-height:100px;padding:14px;grid-template-columns:34px minmax(0,1fr);column-gap:10px}.quick-links>a>.nav-icon{width:24px;height:24px}}
+
+/* Square stat cards with larger standalone icons. */
+.dashboard-stats .stat-card{border-radius:0}
+.dashboard-stats .stat-icon svg{width:33px;height:33px}
+@media(max-width:760px){.dashboard-stats .stat-icon svg{width:27px;height:27px}}
