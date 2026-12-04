@@ -72,7 +72,7 @@
         <div class="admin-user-card">
             <span class="user-avatar">{{ strtoupper(substr(auth()->user()->name, 0, 1)) }}</span>
             <span class="user-info"><b>{{ auth()->user()->name }}</b><small>Administrator</small></span>
-            <form method="POST" action="{{ route('admin.logout') }}">@csrf<button aria-label="Log out" title="Log out">Log out</button></form>
+            <div class="user-card-actions"><a href="{{ route('admin.profile.edit') }}">Manage profile</a><form method="POST" action="{{ route('admin.logout') }}">@csrf<button aria-label="Log out" title="Log out">Log out</button></form></div>
         </div>
     </aside>
     <main class="admin-main">

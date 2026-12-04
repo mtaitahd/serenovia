@@ -38,6 +38,10 @@
 .sidebar-group-links>a:hover,
 .sidebar-group-links>a.active { background: #ffffff0d; color: #fff; }
 .sidebar-group-links>a.active { border-left-color: var(--clay); }
+.user-card-actions { display: grid; justify-items: end; gap: 4px; }
+.user-card-actions>a { color: #e6a184; font-size: 9px; white-space: nowrap; }
+.user-card-actions>a:hover { color: #fff; text-decoration: underline; }
+.user-card-actions form { margin: 0; }
 @media (max-width: 760px) {
     .admin-navigation>.sidebar-group-toggle { justify-content: center; padding: 0; font-size: 0; }
     .admin-navigation>.sidebar-group-toggle>span:first-child { font-size: 17px; }
@@ -57,6 +61,8 @@
     .admin-sidebar.sidebar-expanded .admin-navigation>.sidebar-group-links { display: none !important; }
     .admin-sidebar.sidebar-expanded .admin-navigation>.sidebar-group-links.is-open { display: grid !important; }
     .admin-sidebar.sidebar-expanded .admin-user-card { justify-content: flex-start; padding: 11px 5px; }
+    .user-card-actions { display: none; }
+    .admin-sidebar.sidebar-expanded .user-card-actions { display: grid; margin-left: auto; }
     .admin-sidebar.sidebar-expanded .user-info,
     .admin-sidebar.sidebar-expanded .admin-user-card form { display: block; }
 }

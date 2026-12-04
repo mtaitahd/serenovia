@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\DestinationController as AdminDestinationControll
 use App\Http\Controllers\Admin\FaqController as AdminFaqController;
 use App\Http\Controllers\Admin\GalleryController as AdminGalleryController;
 use App\Http\Controllers\Admin\InquiryController as AdminInquiryController;
+use App\Http\Controllers\Admin\ProfileController as AdminProfileController;
 use App\Http\Controllers\Admin\SessionController as AdminSessionController;
 use App\Http\Controllers\Admin\SettingController as AdminSettingController;
 use App\Http\Controllers\Admin\SitemapController as AdminSitemapController;
@@ -58,6 +59,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
     Route::middleware(['auth', 'admin'])->group(function () {
         Route::get('/', fn () => redirect()->route('admin.dashboard'));
         Route::get('/dashboard', AdminDashboardController::class)->name('dashboard');
+        Route::get('/profile', [AdminProfileController::class, 'edit'])->name('profile.edit');
+        Route::put('/profile', [AdminProfileController::class, 'update'])->name('profile.update');
         Route::get('/tours/duplicates', [AdminTourPackageController::class, 'duplicates'])->name('tours.duplicates');
         Route::delete('/tours/{tour}/duplicate', [AdminTourPackageController::class, 'destroyDuplicate'])->name('tours.destroy-duplicate');
         Route::resource('/tours', AdminTourPackageController::class)->except(['show']);
