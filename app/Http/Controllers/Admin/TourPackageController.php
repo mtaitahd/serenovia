@@ -145,7 +145,7 @@ class TourPackageController extends Controller
         $galleryImageId = $data['gallery_image_id'] ?? null;
         unset($data['image'], $data['gallery_image_id'], $data['category_ids'], $data['accommodation_plan']);
 
-        $data['slug'] = $this->slug($data['slug'] ?? '', $data['title']);
+        $data['slug'] = $this->slug($data['slug'] ?? '', $data['title'], $tour->id);
         $data['published_at'] = $data['status'] === 'published' ? ($data['published_at'] ?? $tour->published_at ?? now()) : null;
         $previousImage = $tour->image_path;
         if ($image) {
@@ -316,9 +316,20 @@ class TourPackageController extends Controller
         });
     }
 
-    private function slug(string $slug, string $title): string
+    private function slug(string $slug, string $title, ?int $ignoreId = null): string
     {
-        return Str::slug($slug !== '' ? $slug : $title);
+        $base = Str::slug(trim($slug) !== '' ? $slug : $title) ?: 'safari-package';
+        $candidate = $base;
+        $suffix = 2;
+
+        while (TourPackage::query()
+            ->where('slug', $candidate)
+            ->when($ignoreId, fn ($query) => $query->where('id', '<>', $ignoreId))
+            ->exists()) {
+            $candidate = $base.'-'.$suffix++;
+        }
+
+        return $candidate;
     }
 
     private function routePoints(string $key, array $fallback, ?string $current = null): array
