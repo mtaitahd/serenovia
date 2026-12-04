@@ -251,18 +251,14 @@ document.addEventListener('DOMContentLoaded', () => {
         window.setupItineraryDayMedia?.(card, day, itineraryList);
         card.querySelector('[data-remove-itinerary-day]').addEventListener('click', () => {
             const cards = itineraryCards();
-            if (cards.length <= 1) {
-                cards[0]?.querySelector('[data-itinerary-title]').focus();
-                return;
-            }
             const removedIndex = cards.indexOf(card) + 1;
             card.querySelectorAll('textarea[data-rich-notepad]').forEach(field => {
                 window.tinymce?.editors.find(editor => editor.getElement() === field)?.remove();
             });
             card.remove();
             const count = itineraryCards().length;
-            dayCountInput.value = count;
-            dayCountInput.dispatchEvent(new Event('change', { bubbles: true }));
+            dayCountInput.value = Math.max(1, count);
+            if (count > 0) dayCountInput.dispatchEvent(new Event('change', { bubbles: true }));
             planList?.querySelectorAll('[data-plan-day]').forEach(select => {
                 const oldDay = Number(select.value) || 1;
                 refreshPlanDayOptions(select, oldDay > removedIndex ? oldDay - 1 : Math.min(oldDay, count));

@@ -41,7 +41,7 @@ class TourPackageController extends Controller
         if (! $tour->exists) $data['slug'] = 'draft-'.Str::lower(Str::random(12));
         $tour->fill($data);
         $tour->save();
-        return response()->json(['ok' => true, 'id' => $tour->id, 'edit_url' => route('admin.tours.edit', $tour), 'message' => 'Draft saved automatically.']);
+        return response()->json(['ok' => true, 'id' => $tour->id, 'update_url' => route('admin.tours.update', $tour), 'message' => 'Draft saved automatically.']);
     }
 
     public function index(Request $request): View
