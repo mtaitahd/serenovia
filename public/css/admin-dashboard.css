@@ -46,3 +46,6 @@
 .dashboard-stats .stat-card{border-radius:0}
 .dashboard-stats .stat-icon svg{width:33px;height:33px}
 @media(max-width:760px){.dashboard-stats .stat-icon svg{width:27px;height:27px}}
+
+/* Square corners for the dashboard chart panels. */
+.dashboard-charts>.panel{border-radius:0}

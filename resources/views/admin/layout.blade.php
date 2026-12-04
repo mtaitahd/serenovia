@@ -20,7 +20,7 @@
     <link rel="stylesheet" href="{{ $publicBasePath }}/css/admin-popups.css?v=2">
     <link rel="stylesheet" href="{{ $publicBasePath }}/css/admin-catalogue.css">
     <link rel="stylesheet" href="{{ $publicBasePath }}/css/admin-website-content.css?v=3">
-    @if(request()->routeIs('admin.dashboard'))<link rel="stylesheet" href="{{ $publicBasePath }}/css/admin-dashboard.css?v=5">@endif
+    @if(request()->routeIs('admin.dashboard'))<link rel="stylesheet" href="{{ $publicBasePath }}/css/admin-dashboard.css?v=6">@endif
     @stack('styles')
     @if(request()->routeIs('admin.generator.*'))<link rel="stylesheet" href="{{ $publicBasePath }}/css/admin-generator.css?v=5">@endif
     <link rel="stylesheet" href="{{ $publicBasePath }}/css/ui-typography.css?v=1">
