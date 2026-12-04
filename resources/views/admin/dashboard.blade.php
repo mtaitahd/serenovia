@@ -58,9 +58,9 @@
         </section>
     </div>
     <section class="quick-links">
-        <a href="{{ route('admin.articles.create') }}"><span>▤</span><b>Write a journal story</b><small>Share travel ideas and local perspective</small></a>
-        <a href="{{ route('admin.gallery.index') }}"><span>▧</span><b>Build your gallery</b><small>Add and organize safari photography</small></a>
-        <a href="{{ route('admin.settings.edit') }}"><span>⚙</span><b>Update website details</b><small>Keep your contact information current</small></a>
+        <a href="{{ route('admin.articles.create') }}"><x-admin.icon name="journal" /><b>Write a journal story</b><small>Share travel ideas and local perspective</small></a>
+        <a href="{{ route('admin.gallery.index') }}"><x-admin.icon name="gallery" /><b>Build your gallery</b><small>Add and organize safari photography</small></a>
+        <a href="{{ route('admin.settings.edit') }}"><x-admin.icon name="settings" /><b>Update website details</b><small>Keep your contact information current</small></a>
     </section>
     <script id="dashboard-chart-data" type="application/json">@json(['months' => $inquiryTrend, 'destinations' => $toursByDestination])</script>
     @push('scripts')<script src="{{ preg_replace('#/public$#', '', rtrim(request()->getBasePath(), '/')) }}/js/admin-dashboard.js?v=1" defer></script>@endpush

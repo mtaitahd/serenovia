@@ -34,3 +34,10 @@
 .dashboard-stats .stat-icon.icon-journal{color:#9b7958}
 .dashboard-stats .stat-icon.icon-gallery{color:#748a72}
 .dashboard-stats .stat-icon.icon-inquiry{color:#27846b}
+
+/* Overview quick links: larger standalone icons and square card corners. */
+.admin-columns>.panel,.quick-links>a{border-radius:0}
+.quick-links>a{min-height:112px;padding:18px;grid-template-columns:38px minmax(0,1fr);column-gap:13px}
+.quick-links>a>.nav-icon{grid-row:span 2;width:27px;height:27px;align-self:center;color:var(--clay);stroke-width:1.8}
+.admin-columns>.panel .panel-heading a{color:var(--clay)}
+@media(max-width:760px){.quick-links>a{min-height:100px;padding:14px;grid-template-columns:34px minmax(0,1fr);column-gap:10px}.quick-links>a>.nav-icon{width:24px;height:24px}}
