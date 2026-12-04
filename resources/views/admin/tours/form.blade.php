@@ -6,7 +6,7 @@
     @php($selectedCategoryIds = old('category_ids', $tour->categories->pluck('id')->all()))
     @php($selectedActivities = old('package_details.activities', $tour->package_details['activities'] ?? []))
     @php($selectedRelatedRules = old('package_details.related_tour_rules', $tour->package_details['related_tour_rules'] ?? ['tour_type', 'budget', 'categories']))
-    <div class="page-heading"><div><span class="eyebrow">EXPERIENCE CATALOGUE</span><h1>{{ $tour->exists ? 'Edit package' : 'Create a safari package' }}</h1><p>Build the experience in clear steps, save it as a draft, then publish when it is ready.</p></div><a class="button secondary" href="{{ route('admin.tours.index') }}">← All packages</a></div>
+    <div class="page-heading"><div><span class="eyebrow">EXPERIENCE CATALOGUE</span><h1>{{ $tour->exists ? 'Edit package' : 'Create a safari package' }}</h1><p>Your changes save automatically as a draft while you work. Complete the required fields before publishing.</p></div><a class="button secondary" href="{{ route('admin.tours.index') }}">← All packages</a></div>
     <form class="admin-form package-builder" data-recovery-user="{{ auth()->id() }}" data-recovery-version="{{ $tour->updated_at?->toISOString() ?? 'new' }}" data-max-upload-files="{{ ini_get('max_file_uploads') }}" data-max-post-size="{{ ini_get('post_max_size') }}" method="POST" enctype="multipart/form-data" action="{{ $tour->exists ? route('admin.tours.update', $tour) : route('admin.tours.store') }}">
         @csrf @if($tour->exists) @method('PUT') @endif
         <input type="hidden" id="gallery_image_id" name="gallery_image_id" value="{{ old('gallery_image_id', $currentGalleryImage?->id) }}">
@@ -153,6 +153,7 @@
 <style>
 .package-builder .server-invalid{border-color:#c62828!important;box-shadow:0 0 0 3px #c6282826!important;background:#fffafa!important}.package-builder .field-error{display:block;color:#b42318;font-weight:600;margin-top:.35rem}
 .package-alert-dialog{position:fixed;inset:0;margin:auto;border:0;border-radius:16px;padding:2rem;max-width:min(440px,calc(100vw - 32px));text-align:center;box-shadow:0 24px 90px #10182855}.package-alert-dialog::backdrop{background:#10182880}.package-alert-dialog h2{margin:.6rem 0;font-size:1.25rem}.package-alert-dialog p{color:#596579;line-height:1.55}.package-alert-icon{margin:auto;border:3px solid #dc3545;color:#dc3545;border-radius:50%;width:48px;height:48px;font-size:30px;font-weight:700;line-height:42px}
+.package-save-dialog{padding:1.5rem}.package-save-check{margin:auto;border-radius:50%;width:54px;height:54px;background:#e8f7ee;color:#18864b;font-size:34px;font-weight:700;line-height:54px}.package-save-dialog h2{color:#173426}
 </style>
 <script>
 document.addEventListener('DOMContentLoaded',()=>{
@@ -169,6 +170,9 @@ document.addEventListener('DOMContentLoaded',()=>{
  f.addEventListener('input',()=>{changed=true;queued=true;clearTimeout(timer);timer=setTimeout(save,900)},true);
  f.addEventListener('change',()=>{changed=true;queued=true;clearTimeout(timer);timer=setTimeout(save,300)},true);
  f.addEventListener('submit',()=>clearTimeout(timer),true);
+ window.savePackageAutoDraft=async()=>{changed=true;clearTimeout(timer);await save();return status?.textContent?.startsWith('Saved automatically')||false;};
+ let currentStep=1;
+ f.addEventListener('package-builder-step',async event=>{const step=Number(event.detail?.step);if(!step||step===currentStep){currentStep=step||currentStep;return;}currentStep=step;const saved=await window.savePackageAutoDraft();const popup=document.createElement('dialog');popup.className='package-alert-dialog '+(saved?'package-save-dialog':'');popup.innerHTML=saved?'<div class="package-save-check">✓</div><h2>Saved automatically</h2><p>Your package draft has been saved. You can continue to the next step.</p>':'<div class="package-alert-icon">!</div><h2>Draft not saved yet</h2><p>The server could not confirm the automatic save. Keep this page open and try again.</p><button type="button" class="button">Close</button>';document.body.append(popup);popup.querySelector('button')?.addEventListener('click',()=>popup.close());popup.addEventListener('close',()=>popup.remove(),{once:true});popup.showModal();if(saved)setTimeout(()=>{if(popup.open)popup.close();},1300);});
  // Reveal the actual invalid field and mark it, instead of showing an unexplained banner.
  f.querySelectorAll('.field-error').forEach(error=>{const field=error.closest('.field')?.querySelector('input:not([type=hidden]),select,textarea');if(field){field.classList.add('server-invalid');field.setAttribute('aria-invalid','true');}});
  f.addEventListener('input',e=>{if(e.target.matches('.server-invalid')){e.target.classList.remove('server-invalid');e.target.removeAttribute('aria-invalid');}},true);
