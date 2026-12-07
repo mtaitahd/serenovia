@@ -53,13 +53,19 @@ class TourPackageController extends Controller
 
     public function index(Request $request): View
     {
-        $query = TourPackage::with(['destination', 'categories'])->latest();
+        $createdOrder = strtolower((string) $request->query('created_order', 'desc'));
+        if (! in_array($createdOrder, ['asc', 'desc'], true)) $createdOrder = 'desc';
+
+        $query = TourPackage::with(['destination', 'categories'])
+            ->orderBy('created_at', $createdOrder)
+            ->orderByDesc('id');
         if ($request->filled('status')) $query->where('status', (string) $request->string('status'));
         if ($request->filled('destination')) $query->where('destination_id', $request->integer('destination'));
         if ($request->filled('category')) $query->whereHas('categories', fn ($q) => $q->where('tour_categories.id', $request->integer('category')));
         if ($request->filled('q')) $query->where('title', 'like', '%'.(string) $request->string('q').'%');
         return view('admin.tours.index', [
             'tours' => $query->paginate(12)->withQueryString(),
+            'createdOrder' => $createdOrder,
             'destinations' => Destination::orderBy('sort_order')->orderBy('name')->get(),
             'startingPoints' => $this->routePoints('starting_points', ['Moshi', 'Arusha', 'Kilimanjaro International Airport']),
             'endingPoints' => $this->routePoints('ending_points', ['Moshi', 'Arusha', 'Zanzibar']),
